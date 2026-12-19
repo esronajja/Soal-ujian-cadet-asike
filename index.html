@@ -1,0 +1,2567 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KITAB SAKTI ANJUNGAN V3.0 — Live Real-Time Proctor | MV. Asike Global</title>
+  <style>
+    /* =========================================================================
+       MARITIME BRIDGE COCKPIT V3.0 — PURE MODERN CSS (ZERO EXTERNAL CDN)
+       ========================================================================= */
+    :root {
+      --bg-0: #050b16;
+      --bg-1: #091324;
+      --bg-2: #0d1829;
+      --glass: rgba(13, 24, 41, 0.86);
+      --glass-strong: rgba(13, 24, 41, 0.96);
+      --border: rgba(148, 163, 184, 0.18);
+      --border-cyan: rgba(0, 229, 255, 0.42);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --cyan: #00e5ff;
+      --cyan-soft: rgba(0, 229, 255, 0.13);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.15);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.16);
+      --gold: #f59e0b;
+      --gold-soft: rgba(245, 158, 11, 0.15);
+      --blue: #3b82f6;
+      --blue-soft: rgba(59, 130, 246, 0.16);
+      --r-lg: 18px;
+      --r-md: 12px;
+      --r-sm: 8px;
+      --shadow: 0 16px 42px rgba(0, 0, 0, 0.55);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg-0);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(0, 229, 255, 0.14), transparent 70%),
+        radial-gradient(ellipse 55% 40% at 95% 100%, rgba(245, 158, 11, 0.08), transparent 65%),
+        linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 55%, var(--bg-0) 100%);
+      overflow-x: hidden;
+    }
+
+    .hidden { display: none !important; }
+    .no-select { -webkit-user-select: none; -moz-user-select: none; user-select: none; }
+    .container { width: 100%; max-width: 1140px; margin: 0 auto; padding: 0 14px; }
+    .stack-lg > * + * { margin-top: 18px; }
+    .stack-md > * + * { margin-top: 13px; }
+    .stack-sm > * + * { margin-top: 8px; }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .flex-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 640px) { .grid-2 { grid-template-columns: repeat(2, 1fr); } }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 820px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } }
+
+    /* Live Status Strip */
+    .status-strip {
+      background: rgba(5, 11, 22, 0.97);
+      border-bottom: 1px solid rgba(0, 229, 255, 0.22);
+      font-size: 11px; font-weight: 700; color: var(--muted); padding: 6px 0;
+    }
+    .dot-live {
+      width: 8px; height: 8px; border-radius: 50%; display: inline-block;
+      background: var(--green); box-shadow: 0 0 9px var(--green);
+      animation: pulseDot 1.6s infinite;
+    }
+    .dot-warn { background: var(--gold); box-shadow: 0 0 9px var(--gold); }
+    .dot-red { background: var(--red); box-shadow: 0 0 9px var(--red); }
+    .dot-cyan { background: var(--cyan); box-shadow: 0 0 9px var(--cyan); }
+    @keyframes pulseDot { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.85); } }
+
+    /* Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(5, 11, 22, 0.9);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; }
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .radar-badge {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: radial-gradient(circle, rgba(0,229,255,0.2) 0%, rgba(5,11,22,0.96) 76%);
+      border: 1px solid var(--border-cyan);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      box-shadow: 0 0 20px rgba(0, 229, 255, 0.22);
+    }
+    .radar-sweep { transform-origin: 24px 24px; animation: radarSpin 3.6s linear infinite; }
+    @keyframes radarSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .brand-kicker { font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cyan); }
+    .brand-title { font-size: 14.5px; font-weight: 900; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Cards */
+    .card {
+      position: relative;
+      background: var(--glass);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      overflow: hidden;
+    }
+    @media (min-width: 640px) { .card { padding: 22px; } }
+
+    /* Dynamic Anti-Screenshot Watermark */
+    .watermark-layer {
+      position: absolute; inset: -40%; z-index: 0; pointer-events: none;
+      display: flex; flex-wrap: wrap; align-content: space-around; justify-content: space-around;
+      transform: rotate(-24deg); opacity: 0.065;
+      font-size: 12px; font-weight: 900; letter-spacing: 0.1em; color: var(--cyan);
+      text-transform: uppercase; overflow: hidden;
+    }
+    .watermark-layer span { padding: 18px 22px; white-space: nowrap; }
+    .card-front { position: relative; z-index: 1; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 10px 15px; border-radius: var(--r-md);
+      font-size: 13px; font-weight: 700; border: 1px solid transparent; cursor: pointer;
+      transition: all 0.16s ease; text-decoration: none;
+      color: #fff; background: var(--bg-2); min-height: 40px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-sm { padding: 6px 10px; font-size: 11.5px; min-height: 33px; border-radius: var(--r-sm); }
+    .btn-block { width: 100%; }
+    .btn-cyan { background: linear-gradient(135deg, #00b8d4, #00e5ff); color: #020617; box-shadow: 0 6px 20px rgba(0,229,255,0.28); }
+    .btn-green { background: linear-gradient(135deg, #059669, #10b981); color: #020617; box-shadow: 0 6px 20px rgba(16,185,129,0.25); }
+    .btn-gold { background: var(--gold-soft); border-color: rgba(245,158,11,0.45); color: #fcd34d; }
+    .btn-red { background: linear-gradient(135deg, #dc2626, #ef4444); color: #fff; box-shadow: 0 6px 20px rgba(239,68,68,0.28); }
+    .btn-ghost { background: rgba(13, 24, 41, 0.85); border-color: var(--border); color: var(--text); }
+    .btn-ghost:hover:not(:disabled) { border-color: var(--cyan); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3.5px 9px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+      border: 1px solid transparent; white-space: nowrap;
+    }
+    .b-cyan { background: var(--cyan-soft); color: var(--cyan); border-color: rgba(0,229,255,0.38); }
+    .b-green { background: var(--green-soft); color: #34d399; border-color: rgba(16,185,129,0.38); }
+    .b-gold { background: var(--gold-soft); color: #fbbf24; border-color: rgba(245,158,11,0.42); }
+    .b-red { background: var(--red-soft); color: #f87171; border-color: rgba(239,68,68,0.45); }
+    .b-blue { background: var(--blue-soft); color: #60a5fa; border-color: rgba(59,130,246,0.42); }
+    .b-slate { background: rgba(148,163,184,0.12); color: #cbd5e1; border-color: var(--border); }
+
+    /* Inputs */
+    .label { display: block; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 6px; }
+    .input, .select, .textarea {
+      width: 100%; padding: 11px 14px; border-radius: var(--r-md);
+      background: rgba(5, 11, 22, 0.9); border: 1px solid var(--border);
+      color: #fff; font-size: 14px; font-weight: 600; font-family: inherit; outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(0,229,255,0.16); }
+    .textarea { min-height: 82px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+
+    /* Package Cards */
+    .pkg-card {
+      text-align: left; padding: 15px; border-radius: var(--r-md);
+      background: rgba(5, 11, 22, 0.8); border: 2px solid var(--border);
+      cursor: pointer; transition: all 0.18s ease; color: var(--text);
+    }
+    .pkg-card:hover { border-color: rgba(0,229,255,0.55); transform: translateY(-2px); }
+    .pkg-card.active { border-color: var(--cyan); background: rgba(0,229,255,0.12); box-shadow: 0 0 22px rgba(0,229,255,0.2); }
+
+    /* Quiz Navigator Pills & Mini 20-Grid */
+    .nav-pills { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; }
+    @media (max-width: 480px) { .nav-pills { grid-template-columns: repeat(5, 1fr); } }
+    .nav-pill {
+      height: 29px; border-radius: 7px; font-size: 11px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(5,11,22,0.88); border: 1px solid var(--border); color: var(--muted);
+    }
+    .nav-pill.current { border-color: var(--cyan); background: var(--cyan-soft); color: #fff; box-shadow: 0 0 10px rgba(0,229,255,0.35); animation: pulseDot 1.5s infinite; }
+    .nav-pill.ok { background: var(--green-soft); border-color: var(--green); color: #34d399; }
+    .nav-pill.bad { background: var(--red-soft); border-color: var(--red); color: #f87171; }
+
+    .mini-grid-20 { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+    .mini-cell {
+      height: 22px; border-radius: 5px; font-size: 10px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(5,11,22,0.9); border: 1px solid var(--border); color: var(--dim);
+    }
+    .mini-cell.current { background: var(--cyan-soft); border-color: var(--cyan); color: var(--cyan); animation: pulseDot 1.3s infinite; }
+    .mini-cell.correct { background: var(--green-soft); border-color: var(--green); color: #34d399; }
+    .mini-cell.wrong { background: var(--red-soft); border-color: var(--red); color: #f87171; }
+
+    /* Progress Bar */
+    .progress-track { width: 100%; height: 9px; border-radius: 999px; background: rgba(5,11,22,0.92); border: 1px solid var(--border); overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--green)); transition: width 0.3s ease; }
+
+    /* Options */
+    .opt-btn {
+      width: 100%; text-align: left; padding: 13px 15px; border-radius: var(--r-md);
+      background: rgba(5, 11, 22, 0.8); border: 2px solid var(--border);
+      color: var(--text); font-size: 14px; font-weight: 500;
+      cursor: pointer; display: flex; align-items: flex-start; gap: 11px; transition: all 0.16s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--cyan); background: rgba(13,24,41,0.96); }
+    .opt-btn:disabled { cursor: default; }
+    .opt-letter {
+      width: 26px; height: 26px; border-radius: 7px;
+      background: rgba(30,41,59,0.9); color: var(--muted);
+      font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .opt-btn.is-correct { border-color: var(--green); background: rgba(16,185,129,0.16); }
+    .opt-btn.is-correct .opt-letter { background: var(--green); color: #020617; }
+    .opt-btn.is-wrong { border-color: var(--red); background: rgba(239,68,68,0.16); }
+    .opt-btn.is-wrong .opt-letter { background: var(--red); color: #fff; }
+    .opt-btn.is-dim { opacity: 0.42; }
+
+    /* Alerts & Feedback */
+    .warn-pulse {
+      padding: 11px 15px; border-radius: var(--r-md);
+      background: rgba(239, 68, 68, 0.2); border: 1.5px solid var(--red);
+      color: #fecaca; font-size: 12.5px; font-weight: 800;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      animation: alarmPulse 1.4s ease-in-out infinite;
+    }
+    @keyframes alarmPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
+      50% { box-shadow: 0 0 18px 3px rgba(239, 68, 68, 0.35); }
+    }
+    .hint-box { padding: 13px 15px; border-radius: var(--r-md); background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.45); color: #fde68a; font-size: 13px; }
+    .feedback-box { padding: 16px; border-radius: var(--r-md); border: 2px solid transparent; }
+    .feedback-box.ok { background: rgba(16,185,129,0.1); border-color: rgba(16,185,129,0.5); }
+    .feedback-box.bad { background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.5); }
+
+    /* Live Ticker */
+    .ticker-box {
+      max-height: 128px; overflow-y: auto; padding: 10px 12px;
+      border-radius: var(--r-md); background: rgba(5,11,22,0.92); border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px;
+    }
+    .ticker-item { padding: 4px 0; border-bottom: 1px solid rgba(148,163,184,0.08); display: flex; gap: 8px; }
+    .ticker-item:last-child { border-bottom: none; }
+
+    /* Frozen Screen Overlay for Cadet */
+    .freeze-overlay {
+      position: fixed; inset: 0; z-index: 150;
+      background: rgba(5, 11, 22, 0.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      display: flex; align-items: center; justify-content: center; padding: 20px; text-align: center;
+    }
+
+    /* KPI, Charts, Tabs, Tables */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 768px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+    .kpi-card { padding: 14px; border-radius: var(--r-md); background: rgba(5,11,22,0.85); border: 1px solid var(--border); }
+    .kpi-label { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .kpi-val { font-size: 24px; font-weight: 900; margin-top: 3px; color: #fff; }
+    .bar-row { display: grid; grid-template-columns: 155px 1fr 78px; align-items: center; gap: 10px; font-size: 12px; }
+    .bar-track { height: 9px; border-radius: 999px; background: rgba(5,11,22,0.92); border: 1px solid var(--border); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 7px; }
+    .tab-btn {
+      padding: 8px 13px; border-radius: var(--r-sm);
+      background: rgba(13,24,41,0.9); border: 1px solid var(--border);
+      color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--cyan); color: #020617; border-color: var(--cyan); }
+    .table-wrap { width: 100%; overflow-x: auto; border-radius: var(--r-md); border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 780px; }
+    th { background: rgba(5,11,22,0.97); color: var(--muted); font-size: 10.5px; font-weight: 800; text-transform: uppercase; text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border); }
+    td { padding: 11px 12px; border-bottom: 1px solid rgba(148,163,184,0.1); vertical-align: middle; }
+    tr:hover td { background: rgba(13,24,41,0.55); }
+
+    /* Modals & Toast */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 120;
+      background: rgba(2, 6, 23, 0.86); backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-box {
+      width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto;
+      background: var(--bg-2); border: 1px solid var(--border-cyan);
+      border-radius: var(--r-lg); padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,0.75);
+    }
+    .modal-box.lg { max-width: 860px; }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      z-index: 250; padding: 11px 18px; border-radius: 11px;
+      background: var(--bg-2); border: 1px solid var(--cyan); color: #fff;
+      font-size: 12.5px; font-weight: 700; box-shadow: 0 12px 32px rgba(0,0,0,0.65);
+      max-width: 92vw; text-align: center;
+    }
+
+    main { flex: 1; padding: 18px 0 34px; }
+    footer { border-top: 1px solid var(--border); background: rgba(5,11,22,0.95); padding: 14px; text-align: center; font-size: 11.5px; color: var(--muted); }
+
+    /* Print A4 Clean White Ink-Saving */
+    #printSheet { display: none; }
+    @media print {
+      body { background: #fff !important; color: #0f172a !important; }
+      .status-strip, .topbar, main, footer, .modal-backdrop, .freeze-overlay, .toast { display: none !important; }
+      #printSheet { display: block !important; padding: 12mm; font-family: Arial, sans-serif; color: #0f172a; background: #fff; }
+      #printSheet h1 { font-size: 15pt; margin-bottom: 4px; }
+      #printSheet p { font-size: 9pt; color: #334155; margin-bottom: 10px; }
+      #printSheet table { width: 100%; border-collapse: collapse; min-width: 0; font-size: 8.5pt; margin-top: 8px; }
+      #printSheet th, #printSheet td { border: 1px solid #475569; padding: 5px 7px; text-align: left; color: #0f172a; background: #fff !important; }
+      #printSheet th { font-weight: 700; border-bottom: 2px solid #0f172a; }
+      .print-sign { margin-top: 24px; margin-left: auto; width: 230px; text-align: center; font-size: 9pt; }
+      .print-sign-line { height: 50px; border-bottom: 1.5px solid #0f172a; margin-bottom: 5px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- ==================== OVERLAY BEKU DARI 2/O ==================== -->
+  <div id="freezeOverlay" class="freeze-overlay hidden">
+    <div class="card" style="max-width:440px;border:2px solid var(--cyan);">
+      <div style="font-size:42px;margin-bottom:8px;">❄️</div>
+      <span class="badge b-cyan" style="margin-bottom:8px;">REMOTE PROCTOR LOCK</span>
+      <h2 style="font-size:20px;font-weight:900;color:#fff;margin-bottom:8px;">UJIAN DIBEKUKAN SEMENTARA OLEH 2/O</h2>
+      <p style="font-size:13px;color:#cbd5e1;">Timer ujian lo dijeda sementara. Tunggu instruksi dari <strong>Esron Stepanus (Second Officer)</strong> sampai layar dibuka kembali.</p>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL TEGURAN LIVE DARI 2/O ==================== -->
+  <div id="proctorWarnModal" class="modal-backdrop hidden" style="z-index:160;">
+    <div class="modal-box" style="border:2px solid var(--red);">
+      <div class="flex-row" style="margin-bottom:10px;">
+        <span class="badge b-red">📢 TEGURAN LANGSUNG 2/O</span>
+      </div>
+      <h3 style="color:#f87171;font-size:17px;font-weight:900;margin-bottom:8px;">Pesan dari Second Officer (Esron Stepanus):</h3>
+      <div id="proctorWarnText" style="padding:14px;border-radius:10px;background:var(--red-soft);border:1px solid var(--red);font-size:14.5px;font-weight:800;color:#fff;margin-bottom:14px;"></div>
+      <button type="button" class="btn btn-red btn-block" onclick="closeProctorWarn()">Siap 2/O, Dimengerti!</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL PERINGATAN PELANGGARAN ==================== -->
+  <div id="cheatModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="border: 2px solid var(--red);">
+      <div class="flex-row" style="margin-bottom: 10px;">
+        <span class="badge b-red">SECURITY ALERT</span>
+        <h3 style="color:#f87171;font-size:16px;font-weight:900;">PELANGGARAN TERDETEKSI!</h3>
+      </div>
+      <p id="cheatModalMsg" style="font-size:13px;color:#e2e8f0;margin-bottom:12px;"></p>
+      <div class="flex-between" style="padding:10px 12px;border-radius:10px;background:var(--red-soft);border:1px solid var(--red);margin-bottom:14px;">
+        <span style="font-size:12px;font-weight:700;color:#fecaca;">Status Strike (Live ke Radar 2/O):</span>
+        <span id="cheatStrikeText" style="font-size:15px;font-weight:900;color:#f87171;">1 / 3</span>
+      </div>
+      <button type="button" class="btn btn-red btn-block" onclick="closeCheatModal()">Siap 2/O, Kembali Fokus Ujian!</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL PIN ADMIN 2/O ==================== -->
+  <div id="pinModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width: 380px;">
+      <div class="flex-between" style="margin-bottom: 10px;">
+        <h3 style="font-size:15.5px;font-weight:900;color:var(--cyan);">🔐 Admin Panel 2/O</h3>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="closePinModal()">✕</button>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Masukkan PIN Second Officer untuk membuka Live Radar Real-Time, Kontrol Jarak Jauh, &amp; Rekap Nilai.</p>
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="12" class="input" placeholder="Masukkan PIN..." style="text-align:center;letter-spacing:0.25em;font-size:18px;margin-bottom:8px;" />
+      <p id="pinErr" class="hidden" style="font-size:12px;color:#f87171;font-weight:700;margin-bottom:8px;">PIN salah! Akses khusus Second Officer.</p>
+      <button type="button" class="btn btn-cyan btn-block" onclick="verifyAdminPin()">Buka Live Radar 2/O</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL UNLOCK RETAKE ==================== -->
+  <div id="unlockModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width: 400px;">
+      <div class="flex-between" style="margin-bottom: 10px;">
+        <h3 style="font-size:15.5px;font-weight:900;color:var(--gold);">Buka Kunci Ujian Ulang</h3>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="closeUnlockModal()">✕</button>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">Perangkat ini terkunci setelah selesai ujian. Minta <strong>Kode Unlock Retake (6 karakter)</strong> dari 2/O jika diizinkan mengulang.</p>
+      <input id="unlockCodeInput" type="text" maxlength="8" class="input" placeholder="Contoh: A7K9M2" style="text-align:center;text-transform:uppercase;letter-spacing:0.2em;font-size:17px;margin-bottom:8px;" />
+      <p id="unlockErr" class="hidden" style="font-size:12px;color:#f87171;font-weight:700;margin-bottom:8px;">Kode Unlock tidak cocok!</p>
+      <button type="button" class="btn btn-gold btn-block" onclick="submitUnlockCode()">Verifikasi &amp; Buka Kunci</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL TEGUR LIVE (ADMIN -> CADET) ==================== -->
+  <div id="sendWarnModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="flex-between" style="margin-bottom:10px;">
+        <h3 style="font-size:15.5px;font-weight:900;color:var(--red);">📢 Tegur Live Cadet</h3>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="closeSendWarnModal()">✕</button>
+      </div>
+      <p id="sendWarnTarget" style="font-size:12.5px;color:var(--muted);margin-bottom:10px;"></p>
+      <div class="flex-row" style="margin-bottom:10px;">
+        <button type="button" class="btn btn-sm btn-ghost" onclick="setWarnPreset('Fokus ces, jangan pindah tab!')">Fokus, jangan pindah tab!</button>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="setWarnPreset('Waktu tinggal sebentar, segera selesaikan!')">Waktu tinggal sebentar!</button>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="setWarnPreset('Jangan buka catatan atau HP lain ces!')">Jangan buka catatan!</button>
+      </div>
+      <textarea id="sendWarnInput" class="textarea" placeholder="Ketik pesan teguran langsung ke layar HP cadet..."></textarea>
+      <button type="button" class="btn btn-red btn-block" style="margin-top:10px;" onclick="confirmSendWarn()">Kirim Teguran Live Sekarang</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL INTIP LIVE / BEDAH 20 SOAL ==================== -->
+  <div id="inspectModal" class="modal-backdrop hidden">
+    <div class="modal-box lg stack-md">
+      <div class="flex-between" style="border-bottom:1px solid var(--border);padding-bottom:10px;">
+        <div>
+          <div class="flex-row">
+            <span id="inspPkg" class="badge b-cyan">ALPHA</span>
+            <span id="inspIntegrity" class="badge b-green">LIVE</span>
+          </div>
+          <h3 id="inspName" style="font-size:18px;font-weight:900;margin-top:4px;">Nama Cadet</h3>
+          <p id="inspMeta" style="font-size:12px;color:var(--muted);"></p>
+        </div>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="closeInspectModal()">Tutup ✕</button>
+      </div>
+      <div id="inspCurrentBox" class="hidden" style="padding:12px 14px;border-radius:10px;background:var(--cyan-soft);border:1px solid var(--border-cyan);">
+        <div style="font-size:10.5px;font-weight:800;text-transform:uppercase;color:var(--cyan);margin-bottom:4px;">👁️ Sedang Terbuka di Layar Cadet Saat Ini:</div>
+        <div id="inspCurrentText" style="font-size:13.5px;font-weight:700;color:#fff;"></div>
+      </div>
+      <div id="inspLogs" class="hidden" style="padding:10px 12px;border-radius:10px;background:var(--red-soft);border:1px solid var(--red);font-size:12px;color:#fecaca;"></div>
+      <div class="flex-between">
+        <div class="tabs">
+          <button type="button" class="tab-btn active" id="if-ALL" onclick="setInspFilter('ALL')">Semua</button>
+          <button type="button" class="tab-btn" id="if-WRONG" onclick="setInspFilter('WRONG')">Salah</button>
+          <button type="button" class="tab-btn" id="if-RIGHT" onclick="setInspFilter('RIGHT')">Benar</button>
+        </div>
+        <span id="inspCount" style="font-size:12px;color:var(--muted);font-weight:700;"></span>
+      </div>
+      <div id="inspList" class="stack-sm"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KONFIRMASI AKSI ==================== -->
+  <div id="confirmModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:390px;">
+      <h3 id="confirmTitle" style="font-size:15.5px;font-weight:900;color:#f87171;margin-bottom:8px;">Konfirmasi</h3>
+      <p id="confirmText" style="font-size:13px;color:var(--muted);margin-bottom:16px;"></p>
+      <div class="grid-2">
+        <button type="button" class="btn btn-ghost" onclick="closeConfirmModal()">Batal</button>
+        <button type="button" class="btn btn-red" onclick="runConfirmAction()">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LIVE STATUS STRIP ==================== -->
+  <div class="status-strip">
+    <div class="container flex-between">
+      <div class="flex-row">
+        <span id="topSyncDot" class="dot-live"></span>
+        <span style="color:#fff;">MV. ASIKE GLOBAL</span>
+        <span style="color:var(--dim);">|</span>
+        <span id="topSyncLabel" style="color:var(--green);">Live Sync Siap</span>
+      </div>
+      <div class="flex-row" style="font-family:ui-monospace,monospace;">
+        <span id="clockWIB" style="color:var(--cyan);">WIB --:--:--</span>
+        <span style="color:var(--dim);">•</span>
+        <span id="clockUTC" style="color:var(--gold);">UTC --:--:--</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HEADER TOP BAR ==================== -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="radar-badge" aria-hidden="true">
+          <svg width="34" height="34" viewBox="0 0 48 48" fill="none">
+            <circle cx="24" cy="24" r="20" stroke="#00e5ff" stroke-opacity="0.35" stroke-width="1.2"/>
+            <circle cx="24" cy="24" r="12" stroke="#00e5ff" stroke-opacity="0.28" stroke-width="1"/>
+            <line x1="24" y1="4" x2="24" y2="44" stroke="#00e5ff" stroke-opacity="0.25" stroke-width="1"/>
+            <line x1="4" y1="24" x2="44" y2="24" stroke="#00e5ff" stroke-opacity="0.25" stroke-width="1"/>
+            <g class="radar-sweep">
+              <path d="M24 24 L24 4 A20 20 0 0 1 40 12 Z" fill="url(#radGrad3)"/>
+              <line x1="24" y1="24" x2="24" y2="4" stroke="#00e5ff" stroke-width="1.8"/>
+            </g>
+            <circle cx="24" cy="24" r="2.2" fill="#00e5ff"/>
+            <defs>
+              <linearGradient id="radGrad3" x1="24" y1="4" x2="40" y2="12" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#00e5ff" stop-opacity="0.6"/>
+                <stop offset="1" stop-color="#00e5ff" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-kicker">KITAB SAKTI ANJUNGAN • V3.0 LIVE PROCTOR</div>
+          <div class="brand-title">Ujian Navigasi Online — MV. Asike Global</div>
+        </div>
+      </div>
+      <div class="flex-row">
+        <div id="hdrTimer" class="badge b-gold hidden" style="font-family:ui-monospace,monospace;font-size:12.5px;padding:6px 11px;">45:00</div>
+        <button id="btnAdmin" type="button" class="btn btn-sm btn-ghost" onclick="openPinModal()">🔐 Admin 2/O</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ==================== VIEW 1: LOGIN CADET ==================== -->
+    <section id="viewLogin" class="stack-lg">
+      <div class="card" style="background:linear-gradient(135deg,rgba(13,24,41,0.95),rgba(0,229,255,0.12));border-color:var(--border-cyan);">
+        <div class="flex-between" style="margin-bottom:8px;">
+          <span class="badge b-cyan">V3.0 Live Real-Time Proctor • 90 Bank Soal</span>
+          <span id="syncModeBadge" class="badge b-green">Live Radar Aktif</span>
+        </div>
+        <h1 style="font-size:clamp(21px,4vw,29px);font-weight:900;color:#fff;margin-bottom:6px;">Siap Tes Ilmu Anjungan Lo, Ces?</h1>
+        <p style="font-size:13.5px;color:#cbd5e1;max-width:780px;">
+          Ujian ini dipantau <strong>secara real-time</strong> dari Radar Anjungan <strong>Second Officer</strong>. Tiap paket punya <strong>30 bank soal unik</strong> lintas 15 bab Kitab Sakti Anjungan, dan sistem otomatis ngacak <strong>20 soal</strong> + opsi A/B/C/D biar gak bisa nyontek!
+        </p>
+        <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);font-size:11.5px;color:var(--muted);">
+          Penguji: <strong style="color:#fff;">Esron Stepanus</strong> (Second Officer / 2/O) — MV. Asike Global
+        </div>
+      </div>
+
+      <div id="retakeLockBox" class="card hidden" style="border:2px solid var(--gold);background:rgba(245,158,11,0.08);">
+        <div class="flex-between">
+          <div>
+            <span class="badge b-gold">SESSION LOCK AKTIF</span>
+            <h3 style="font-size:15px;font-weight:900;color:#fff;margin-top:4px;">Ujian Sudah Selesai di Perangkat Ini</h3>
+            <p id="retakeLockInfo" style="font-size:12.5px;color:#fde68a;margin-top:2px;"></p>
+          </div>
+          <button type="button" class="btn btn-sm btn-gold" onclick="openUnlockModal()">Masukkan Kode Unlock Retake</button>
+        </div>
+      </div>
+
+      <div class="card stack-md">
+        <div>
+          <label for="cadetName" class="label">1. Nama Lengkap Cadet</label>
+          <input id="cadetName" type="text" class="input" placeholder="Ketik nama lengkap lo di sini, ces..." autocomplete="off" />
+          <p id="errName" class="hidden" style="font-size:12px;color:#f87171;font-weight:700;margin-top:5px;">Isi nama lengkap lo dulu ya ces!</p>
+        </div>
+
+        <div id="pkgPicker">
+          <span class="label">2. Pilih Paket Ujian (Sesuai Pembagian 2/O)</span>
+          <div class="grid-3">
+            <button type="button" id="pkg-ALPHA" class="pkg-card" onclick="selectPkg('ALPHA')">
+              <div class="flex-between" style="margin-bottom:6px;"><span class="badge b-cyan">Cadet 1</span><span style="font-size:11px;color:var(--muted);">Pool 30 Soal</span></div>
+              <div style="font-size:16px;font-weight:900;color:#fff;">Paket ALPHA</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:3px;">20 soal acak unik khusus Cadet 1.</div>
+            </button>
+            <button type="button" id="pkg-BRAVO" class="pkg-card" onclick="selectPkg('BRAVO')">
+              <div class="flex-between" style="margin-bottom:6px;"><span class="badge b-gold">Cadet 2</span><span style="font-size:11px;color:var(--muted);">Pool 30 Soal</span></div>
+              <div style="font-size:16px;font-weight:900;color:#fff;">Paket BRAVO</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:3px;">20 soal acak unik khusus Cadet 2.</div>
+            </button>
+            <button type="button" id="pkg-CHARLIE" class="pkg-card" onclick="selectPkg('CHARLIE')">
+              <div class="flex-between" style="margin-bottom:6px;"><span class="badge b-green">Cadet 3</span><span style="font-size:11px;color:var(--muted);">Pool 30 Soal</span></div>
+              <div style="font-size:16px;font-weight:900;color:#fff;">Paket CHARLIE</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:3px;">20 soal acak unik khusus Cadet 3.</div>
+            </button>
+          </div>
+          <p id="errPkg" class="hidden" style="font-size:12px;color:#f87171;font-weight:700;margin-top:5px;">Pilih paket ujian dulu ces!</p>
+        </div>
+
+        <div id="pkgLockedBox" class="hidden" style="padding:13px 15px;border-radius:12px;background:var(--cyan-soft);border:1px solid var(--border-cyan);display:flex;align-items:center;justify-content:space-between;">
+          <div>
+            <div style="font-size:10.5px;font-weight:800;text-transform:uppercase;color:var(--cyan);">Paket Terkunci dari Link 2/O</div>
+            <div id="pkgLockedText" style="font-size:15.5px;font-weight:900;color:#fff;">PAKET ALPHA</div>
+          </div>
+          <span class="badge b-cyan">LOCKED</span>
+        </div>
+
+        <div style="padding:13px 15px;border-radius:12px;background:rgba(5,11,22,0.82);border:1px solid var(--border);font-size:12.5px;color:#cbd5e1;">
+          <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--gold);margin-bottom:6px;">Proteksi Live Proctor V3.0</div>
+          <ul style="padding-left:18px;display:grid;gap:4px;">
+            <li>Setiap jawaban &amp; posisi soal lo <strong>terpantau langsung</strong> di layar Radar 2/O.</li>
+            <li>Deteksi <strong>Pindah Tab, Keluar Jendela, Keluar Fullscreen &amp; Split-Screen</strong> (batas <strong id="loginMaxStrike">3x</strong> strike → Auto-Submit Curang).</li>
+            <li>Layar otomatis <strong>Fullscreen</strong> dengan <strong>Watermark Nama Cadet</strong> anti-screenshot &amp; blokir copy-paste.</li>
+          </ul>
+        </div>
+
+        <button type="button" class="btn btn-cyan btn-block" style="padding:14px;font-size:15px;font-weight:900;" onclick="startQuiz()">
+          MULAI UJIAN SEKARANG
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: AREA UJIAN ==================== -->
+    <section id="viewQuiz" class="stack-md hidden no-select">
+      <div id="quizWarnBanner" class="warn-pulse hidden">
+        <span id="quizWarnText">Peringatan Pelanggaran!</span>
+        <span id="quizWarnBadge" class="badge b-red">1 / 3</span>
+      </div>
+
+      <div class="card stack-sm" style="padding:14px 18px;">
+        <div class="flex-between">
+          <div class="flex-row">
+            <span id="qPkgBadge" class="badge b-cyan">ALPHA</span>
+            <strong id="qCadetName" style="font-size:13.5px;color:#fff;">Cadet</strong>
+            <span class="badge b-green" style="font-size:9.5px;"><span class="dot-live" style="width:6px;height:6px;"></span> LIVE RADAR</span>
+          </div>
+          <div class="flex-row">
+            <span id="qLiveScore" class="badge b-green">Benar: 0 | Salah: 0</span>
+            <span id="qStrikeBadge" class="badge b-slate">Strike: 0/3</span>
+            <span class="badge b-gold">Soal <span id="qNum">1</span> / <span id="qTotal">20</span></span>
+          </div>
+        </div>
+        <div class="progress-track"><div id="qProgress" class="progress-fill" style="width:5%;"></div></div>
+        <div id="navPills" class="nav-pills"></div>
+      </div>
+
+      <div class="card">
+        <div id="watermarkLayer" class="watermark-layer" aria-hidden="true"></div>
+        <div class="card-front stack-md">
+          <div class="flex-between">
+            <span id="qBabBadge" class="badge b-cyan">BAB</span>
+            <button type="button" id="btnHint" class="btn btn-sm btn-gold" onclick="openHint()">💡 Buka Petunjuk (Hint)</button>
+          </div>
+          <h2 id="qText" style="font-size:clamp(15.5px,2.4vw,18.5px);font-weight:800;color:#fff;line-height:1.45;">Memuat soal...</h2>
+          <div id="hintBox" class="hint-box hidden">
+            <strong style="color:var(--gold);display:block;margin-bottom:3px;">Petunjuk 2/O:</strong>
+            <div id="hintText"></div>
+          </div>
+          <div id="optList" class="stack-sm"></div>
+          <div id="fbBox" class="feedback-box hidden stack-sm">
+            <div class="flex-row">
+              <span id="fbBadge" class="badge b-green">BENAR</span>
+              <strong id="fbTitle" style="font-size:14.5px;"></strong>
+            </div>
+            <div style="font-size:13px;color:#e2e8f0;line-height:1.6;">
+              <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--cyan);margin-bottom:3px;">Pembahasan Lengkap:</div>
+              <div id="fbExp"></div>
+            </div>
+          </div>
+          <div id="nextWrap" class="hidden">
+            <button type="button" id="btnNext" class="btn btn-cyan btn-block" style="padding:13px;font-size:14.5px;" onclick="nextQuestion()">Soal Berikutnya →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: HASIL AKHIR ==================== -->
+    <section id="viewResult" class="stack-lg hidden">
+      <div class="card" style="text-align:center;">
+        <span class="badge b-cyan" style="margin-bottom:8px;">Slip Hasil Resmi — MV. Asike Global</span>
+        <h2 id="resName" style="font-size:23px;font-weight:900;color:#fff;">Nama Cadet</h2>
+        <p id="resSub" style="font-size:12.5px;color:var(--muted);margin-top:3px;"></p>
+
+        <div style="width:160px;height:160px;margin:16px auto;position:relative;">
+          <svg width="160" height="160" viewBox="0 0 160 160" style="transform:rotate(-90deg);">
+            <circle cx="80" cy="80" r="68" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="11"/>
+            <circle id="gaugeCircle" cx="80" cy="80" r="68" fill="none" stroke="#10b981" stroke-width="11" stroke-linecap="round" stroke-dasharray="427.25" stroke-dashoffset="427.25" style="transition:stroke-dashoffset 0.9s ease;"/>
+          </svg>
+          <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+            <span style="font-size:10px;font-weight:800;letter-spacing:0.1em;color:var(--muted);">NILAI AKHIR</span>
+            <span id="resScore" style="font-size:44px;font-weight:900;line-height:1;color:#fff;">0</span>
+          </div>
+        </div>
+
+        <div style="margin-bottom:16px;"><span id="resPred" class="badge b-green" style="font-size:12.5px;padding:6px 15px;">LULUS</span></div>
+
+        <div class="kpi-grid" style="text-align:left;margin-bottom:16px;">
+          <div class="kpi-card"><div class="kpi-label">Benar / Salah</div><div id="resCW" class="kpi-val" style="font-size:20px;">0 / 0</div></div>
+          <div class="kpi-card"><div class="kpi-label">Durasi</div><div id="resDur" class="kpi-val" style="font-size:20px;color:var(--cyan);">00:00</div></div>
+          <div class="kpi-card"><div class="kpi-label">Hint Dipakai</div><div id="resHint" class="kpi-val" style="font-size:20px;color:var(--gold);">0x</div></div>
+          <div class="kpi-card"><div class="kpi-label">Pelanggaran</div><div id="resViol" class="kpi-val" style="font-size:20px;">0x</div></div>
+        </div>
+
+        <div style="padding:11px 14px;border-radius:11px;background:rgba(5,11,22,0.85);border:1px dashed var(--border-cyan);margin-bottom:16px;text-align:left;">
+          <div class="flex-between">
+            <span style="font-size:11.5px;font-weight:700;color:var(--muted);">Segel Checksum Kriptografi:</span>
+            <span id="resSig" style="font-family:ui-monospace,monospace;font-size:12.5px;font-weight:900;color:var(--cyan);">ASG-0000</span>
+          </div>
+          <div id="resSyncInfo" style="font-size:11.5px;color:var(--green);margin-top:4px;font-weight:600;"></div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:10px;">
+          <button type="button" class="btn btn-green" onclick="sendWaReport()">📲 Kirim Laporan ke WhatsApp 2/O</button>
+          <button type="button" class="btn btn-ghost" onclick="copyReportCode()">📋 Salin Kode Laporan (Base64)</button>
+        </div>
+        <div class="grid-2">
+          <button type="button" class="btn btn-gold" onclick="toggleReview()">🔍 Bedah Semua Jawaban &amp; Pembahasan</button>
+          <button type="button" class="btn btn-ghost" onclick="printSlipNilai()">🖨️ Print Slip Nilai A4</button>
+        </div>
+      </div>
+
+      <div class="card stack-sm">
+        <h3 style="font-size:15px;font-weight:800;color:#fff;">Performa Lo per Bab Navigasi</h3>
+        <div id="resBabChart" class="stack-sm"></div>
+      </div>
+
+      <div id="reviewWrap" class="hidden stack-sm">
+        <h3 style="font-size:15.5px;font-weight:900;color:var(--cyan);">Bedah Lengkap Jawaban &amp; Pembahasan</h3>
+        <div id="reviewList" class="stack-sm"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: ADMIN PANEL 2/O ==================== -->
+    <section id="viewAdmin" class="stack-lg hidden">
+      <div class="card flex-between" style="border-color:var(--border-cyan);">
+        <div>
+          <span class="badge b-cyan">Panel Penguji — Second Officer</span>
+          <h2 style="font-size:19px;font-weight:900;color:#fff;margin-top:4px;">Admin Panel 2/O — MV. Asike Global</h2>
+          <p style="font-size:12px;color:var(--muted);">Esron Stepanus • Mode Koneksi: <span id="admSyncText" style="color:var(--green);font-weight:700;">Live Aktif</span></p>
+        </div>
+        <div class="flex-row">
+          <button type="button" class="btn btn-sm btn-ghost" onclick="refreshAdmin()">🔄 Refresh</button>
+          <button type="button" class="btn btn-sm btn-red" onclick="exitAdmin()">Tutup ✕</button>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="at-RAD" onclick="switchAdmTab('RAD')">📡 LIVE RADAR (Real-Time Monitor)</button>
+        <button type="button" class="tab-btn" id="at-MON" onclick="switchAdmTab('MON')">📊 Rekap &amp; Bedah Nilai</button>
+        <button type="button" class="tab-btn" id="at-LNK" onclick="switchAdmTab('LNK')">🔗 Link Cadet &amp; Setup Live Sync</button>
+        <button type="button" class="tab-btn" id="at-BNK" onclick="switchAdmTab('BNK')">📚 Bank Soal (90 Soal) &amp; Keamanan</button>
+      </div>
+
+      <!-- TAB 1: LIVE RADAR (REAL-TIME MONITOR) -->
+      <div id="ap-RAD" class="stack-md">
+        <div class="card flex-between" style="padding:14px 18px;border-color:var(--border-cyan);">
+          <div class="flex-row">
+            <span class="badge b-green" style="padding:5px 11px;"><span class="dot-live"></span> LIVE AKTIF</span>
+            <span id="radarOnlineCount" style="font-size:13px;font-weight:800;color:#fff;">0 Cadet Online</span>
+          </div>
+          <div class="flex-row">
+            <label class="flex-row" style="font-size:12px;font-weight:700;color:#cbd5e1;cursor:pointer;">
+              <input id="radarAlarmToggle" type="checkbox" checked style="width:16px;height:16px;accent-color:var(--cyan);" />
+              <span>🔊 Alarm Radar 2/O</span>
+            </label>
+            <button id="btnSimLive" type="button" class="btn btn-sm btn-gold" onclick="toggleLiveSimulation()">⚡ Simulasi 3 Cadet Live</button>
+          </div>
+        </div>
+
+        <!-- Live Event Ticker -->
+        <div class="card stack-sm" style="padding:14px 18px;">
+          <div class="flex-between">
+            <span style="font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--cyan);">📻 Live Event Ticker (Arus Aktivitas Real-Time)</span>
+            <button type="button" class="btn btn-sm btn-ghost" style="padding:3px 8px;min-height:24px;font-size:10.5px;" onclick="clearTicker()">Bersihkan</button>
+          </div>
+          <div id="liveTicker" class="ticker-box">
+            <div style="color:var(--muted);">Menunggu aktivitas cadet secara real-time... Klik "⚡ Simulasi 3 Cadet Live" untuk langsung demo!</div>
+          </div>
+        </div>
+
+        <!-- Active Cadet Radar Cards -->
+        <div id="radarCardsGrid" class="grid-3"></div>
+      </div>
+
+      <!-- TAB 2: REKAP & BEDAH NILAI -->
+      <div id="ap-MON" class="stack-md hidden">
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-label">Total Selesai</div><div id="kTotal" class="kpi-val">0</div></div>
+          <div class="kpi-card"><div class="kpi-label">Rata-rata Nilai</div><div id="kAvg" class="kpi-val" style="color:var(--cyan);">0%</div></div>
+          <div class="kpi-card"><div class="kpi-label">Lulus (&ge;75)</div><div id="kPass" class="kpi-val" style="color:var(--green);">0%</div></div>
+          <div class="kpi-card"><div class="kpi-label">Total Pelanggaran</div><div id="kWarn" class="kpi-val" style="color:var(--red);">0</div></div>
+        </div>
+
+        <div class="card stack-md">
+          <div class="flex-between">
+            <div class="flex-row">
+              <select id="fPkg" class="select" style="width:auto;padding:8px 12px;font-size:12.5px;" onchange="renderAdmTable()">
+                <option value="ALL">Semua Paket</option>
+                <option value="ALPHA">ALPHA</option>
+                <option value="BRAVO">BRAVO</option>
+                <option value="CHARLIE">CHARLIE</option>
+              </select>
+              <input id="fSearch" type="text" class="input" placeholder="Cari nama cadet..." style="width:200px;padding:8px 12px;font-size:12.5px;" oninput="renderAdmTable()" />
+            </div>
+            <div class="flex-row">
+              <button type="button" class="btn btn-sm btn-ghost" onclick="exportCSV()">📥 Export CSV</button>
+              <button type="button" class="btn btn-sm btn-cyan" onclick="printRekapA4()">🖨️ Print Rekap A4</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nama Cadet</th>
+                  <th>Paket</th>
+                  <th>Nilai</th>
+                  <th>Benar / Salah</th>
+                  <th>Durasi</th>
+                  <th>Hint</th>
+                  <th>Pelanggaran</th>
+                  <th>Verifikasi</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="admTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card stack-sm">
+          <h3 style="font-size:15px;font-weight:800;color:#fff;">Analitik: Bab Paling Banyak Salah</h3>
+          <div id="admBabStats" class="stack-sm"></div>
+        </div>
+
+        <div class="card stack-md">
+          <div>
+            <h3 style="font-size:15px;font-weight:800;color:var(--green);">📲 Import Laporan WhatsApp (Cadangan Bila Sinyal Laut Putus)</h3>
+            <p style="font-size:12px;color:var(--muted);">Tempelkan Kode Base64 atau Link <code>?report=...</code> dari WhatsApp cadet. Checksum diverifikasi otomatis.</p>
+          </div>
+          <textarea id="importBox" class="textarea" placeholder="Tempel kode laporan atau link ?report=... di sini..."></textarea>
+          <div class="flex-row">
+            <button type="button" class="btn btn-green" onclick="importFromTextarea()">Import &amp; Verifikasi</button>
+            <button type="button" class="btn btn-ghost" onclick="document.getElementById('importBox').value=''">Bersihkan</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: LINK CADET & SETUP LIVE SYNC -->
+      <div id="ap-LNK" class="stack-md hidden">
+        <div class="card stack-md" style="border-color:var(--border-cyan);">
+          <div>
+            <h3 style="font-size:15.5px;font-weight:800;color:var(--cyan);">☁️ Setup Live Sync GitHub Pages (Firebase Realtime Database)</h3>
+            <p style="font-size:12px;color:var(--muted);margin-top:3px;">Masukkan URL Firebase Realtime Database gratis agar layar HP ketiga cadet terhubung langsung ke Live Radar 2/O.</p>
+          </div>
+          <input id="cfgFb" type="url" class="input" placeholder="https://nama-project-default-rtdb.asia-southeast1.firebasedatabase.app" />
+          <div class="flex-row">
+            <button type="button" class="btn btn-green" onclick="saveAndTestFirebase()">💾 Simpan &amp; Tes Koneksi</button>
+          </div>
+          <div style="padding:12px 14px;border-radius:10px;background:rgba(5,11,22,0.85);border:1px solid var(--border);font-size:12px;color:#cbd5e1;">
+            <strong style="color:var(--gold);display:block;margin-bottom:5px;">Panduan 4 Langkah Bikin Database Gratis (2 Menit):</strong>
+            1. Buka <strong>console.firebase.google.com</strong> → buat project baru (misal <code>radar-asike</code>).<br/>
+            2. Klik menu kiri <strong>Build → Realtime Database → Create Database</strong>.<br/>
+            3. Pilih lokasi terdekat (Singapore), pilih <strong>Start in test mode</strong> → klik <strong>Enable</strong>.<br/>
+            4. Copy URL database (<code>https://...firebasedatabase.app</code>), tempel di kolom atas, lalu klik <strong>Simpan &amp; Tes Koneksi</strong>!
+          </div>
+        </div>
+
+        <div class="card stack-md">
+          <div>
+            <h3 style="font-size:15.5px;font-weight:800;color:#fff;">🔗 Link Terkunci Khusus per Cadet (Auto-Inject Live Sync)</h3>
+            <p style="font-size:12px;color:var(--muted);">URL Firebase &amp; paket soal otomatis dikemas ke dalam link. Cadet tinggal klik &amp; langsung terhubung ke Radar 2/O!</p>
+          </div>
+          <div id="cadetLinksBox" class="stack-sm"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: BANK SOAL (90 SOAL) & KEAMANAN -->
+      <div id="ap-BNK" class="stack-md hidden">
+        <div class="card stack-md">
+          <h3 style="font-size:15.5px;font-weight:800;color:var(--cyan);">🛡️ Pengaturan Keamanan &amp; Ujian</h3>
+          <div class="grid-2">
+            <div>
+              <label class="label">Nomor WhatsApp 2/O (628xxx)</label>
+              <input id="cfgWa" type="text" class="input" placeholder="6281234567890" />
+            </div>
+            <div>
+              <label class="label">Durasi Ujian (Menit)</label>
+              <input id="cfgDur" type="number" min="5" max="180" class="input" value="45" />
+            </div>
+            <div>
+              <label class="label">Batas Strike Auto-Submit Curang</label>
+              <input id="cfgMaxStrike" type="number" min="1" max="15" class="input" value="3" />
+            </div>
+            <div style="display:flex;align-items:flex-end;">
+              <button type="button" class="btn btn-cyan btn-block" onclick="saveSecuritySettings()">Simpan Pengaturan</button>
+            </div>
+          </div>
+          <div class="grid-2" style="padding-top:10px;border-top:1px solid var(--border);">
+            <input id="oldPin" type="password" inputmode="numeric" class="input" placeholder="PIN Lama..." />
+            <input id="newPin" type="password" inputmode="numeric" class="input" placeholder="PIN Baru (min 4 digit)..." />
+          </div>
+          <button type="button" class="btn btn-gold" onclick="changeAdminPin()">🔑 Ganti PIN Admin (Hash SHA-256)</button>
+        </div>
+
+        <div class="card stack-md">
+          <h3 style="font-size:15px;font-weight:800;color:var(--gold);">🔓 Generator Kode Unlock Retake (Izin Ujian Ulang)</h3>
+          <div class="grid-2">
+            <input id="genUnlockName" type="text" class="input" placeholder="Nama lengkap cadet..." />
+            <select id="genUnlockPkg" class="select">
+              <option value="ALPHA">Paket ALPHA</option>
+              <option value="BRAVO">Paket BRAVO</option>
+              <option value="CHARLIE">Paket CHARLIE</option>
+            </select>
+          </div>
+          <div class="flex-between">
+            <button type="button" class="btn btn-gold" onclick="generateUnlockForCadet()">Buat Kode Unlock</button>
+            <div id="genUnlockOut" class="hidden flex-row">
+              <span id="genUnlockCode" style="font-family:ui-monospace,monospace;font-size:18px;font-weight:900;color:var(--gold);letter-spacing:0.15em;"></span>
+              <button type="button" class="btn btn-sm btn-ghost" onclick="copyText(document.getElementById('genUnlockCode').textContent,'Kode Unlock disalin!')">Salin</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card stack-md">
+          <div class="flex-between">
+            <h3 style="font-size:15.5px;font-weight:800;color:var(--cyan);">+ Tambah Soal Custom ke Bank Soal</h3>
+            <div class="flex-row">
+              <button type="button" class="btn btn-sm btn-ghost" onclick="exportCustomBank()">Export JSON</button>
+              <button type="button" class="btn btn-sm btn-ghost" onclick="document.getElementById('impJsonFile').click()">Import JSON</button>
+              <input id="impJsonFile" type="file" accept=".json" class="hidden" onchange="importCustomBank(event)" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <select id="cqPkg" class="select"><option value="ALPHA">Pool ALPHA</option><option value="BRAVO">Pool BRAVO</option><option value="CHARLIE">Pool CHARLIE</option></select>
+            <input id="cqBab" type="text" class="input" placeholder="Bab (contoh: Bab 4 P2TL)" />
+          </div>
+          <input id="cqQ" type="text" class="input" placeholder="Tulis pertanyaan lengkap..." />
+          <div class="grid-2">
+            <input id="cqO0" type="text" class="input" placeholder="Opsi A" />
+            <input id="cqO1" type="text" class="input" placeholder="Opsi B" />
+            <input id="cqO2" type="text" class="input" placeholder="Opsi C" />
+            <input id="cqO3" type="text" class="input" placeholder="Opsi D" />
+          </div>
+          <div class="grid-2">
+            <select id="cqAns" class="select"><option value="0">Kunci: Opsi A</option><option value="1">Kunci: Opsi B</option><option value="2">Kunci: Opsi C</option><option value="3">Kunci: Opsi D</option></select>
+            <input id="cqHint" type="text" class="input" placeholder="Petunjuk (Hint)..." />
+          </div>
+          <input id="cqExp" type="text" class="input" placeholder="Pembahasan lengkap..." />
+          <button type="button" class="btn btn-cyan" onclick="addCustomQuestion()">Simpan Soal Baru</button>
+        </div>
+
+        <div class="card stack-md">
+          <div class="flex-between">
+            <div class="flex-row">
+              <select id="bFilterPkg" class="select" style="width:auto;padding:8px 12px;font-size:12.5px;" onchange="renderBankList()">
+                <option value="ALL">Semua Paket</option>
+                <option value="ALPHA">ALPHA</option>
+                <option value="BRAVO">BRAVO</option>
+                <option value="CHARLIE">CHARLIE</option>
+              </select>
+              <input id="bSearch" type="text" class="input" placeholder="Cari soal atau bab..." style="width:220px;padding:8px 12px;font-size:12.5px;" oninput="renderBankList()" />
+            </div>
+            <span id="bankCountBadge" class="badge b-cyan">90 Soal</span>
+          </div>
+          <div id="bankList" class="stack-sm"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    MV. ASIKE GLOBAL &bull; PT. Mandiri Sejahtera Abadi Line &bull; Disusun oleh <strong style="color:#fff;">Esron Stepanus (Second Officer / 2/O)</strong>
+  </footer>
+
+  <!-- ==================== PRINT SHEET A4 ==================== -->
+  <div id="printSheet">
+    <h1 id="printTitle">REKAP NILAI UJIAN NAVIGASI ANJUNGAN — MV. ASIKE GLOBAL</h1>
+    <p>PT. Mandiri Sejahtera Abadi Line &bull; Dicetak: <span id="printDate"></span></p>
+    <div id="printBody"></div>
+    <div class="print-sign">
+      <div>Mengetahui &amp; Mengesahkan,</div>
+      <div class="print-sign-line"></div>
+      <div style="font-weight:700;">Esron Stepanus</div>
+      <div>Second Officer (2/O) — MV. Asike Global</div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. KEAMANAN, HASH SHA-256 & OBFUSKASI KUNCI JAWABAN
+    // =========================================================================
+    const STORE_RECORDS = "asike_v3_records";
+    const STORE_SETTINGS = "asike_v3_settings";
+    const STORE_CUSTOM_Q = "asike_v3_custom_q";
+    const STORE_SESSION = "asike_v3_active_session";
+    const STORE_LOCK = "asike_v3_completed_lock";
+    const STORE_PIN = "asike_v3_pin_hash";
+    const STORE_LIVE_LOCAL = "asike_v3_live_sessions";
+    const STORE_CMD_LOCAL = "asike_v3_remote_cmds";
+
+    // Default PIN hash (polynomial-31, tanpa plaintext PIN di source code)
+    const DEFAULT_PIN_OBJ = { alg: "poly31", hash: "00177502" };
+    const SEAL_SALT = "ASIKE-GLOBAL-V3-LIVE-PROCTOR";
+    const UNLOCK_SALT = "ASIKE-RETAKE-V3-ESRON";
+
+    function poly31Hex(str) {
+      let h = 0;
+      for (let i = 0; i < str.length; i++) h = (Math.imul(h, 31) + str.charCodeAt(i)) >>> 0;
+      return h.toString(16).padStart(8, "0");
+    }
+    function fnv1aHex(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+      return h.toString(16).padStart(8, "0");
+    }
+    async function hashPin(pin, forceAlg) {
+      if (forceAlg === "poly31") return { alg: "poly31", hash: poly31Hex(pin) };
+      if (window.crypto && window.crypto.subtle) {
+        try {
+          const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(pin + "|ASIKE_V3"));
+          const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+          return { alg: "sha256", hash: hex };
+        } catch (e) {}
+      }
+      return { alg: "poly31", hash: poly31Hex(pin) };
+    }
+
+    // Obfuskasi indeks jawaban benar: k = (idx + 11) ^ 29 -> 0:22, 1:17, 2:16, 3:19
+    function encodeAns(idx) { return (idx + 11) ^ 29; }
+    function decodeAns(k) { return (k ^ 29) - 11; }
+
+    function computeChecksum(obj) {
+      const raw = [obj.n, obj.p, obj.s, obj.c, obj.w, obj.v, obj.st || "SELESAI", JSON.stringify(obj.a || []), SEAL_SALT].join("|");
+      return (fnv1aHex(raw) + poly31Hex(raw)).toUpperCase();
+    }
+    function computeUnlockCode(name, pkg) {
+      return fnv1aHex(`${(name || "").trim().toUpperCase()}|${(pkg || "").toUpperCase()}|${UNLOCK_SALT}`).toUpperCase().slice(0, 6);
+    }
+
+    // =========================================================================
+    // 2. BANK SOAL 90 SOAL UNIK & 100% AKURAT (30 ALPHA, 30 BRAVO, 30 CHARLIE)
+    // =========================================================================
+    const BASE_BANK = {
+      ALPHA: [
+        { id:"A01", bab:"Bab 1 ETA", q:"Jarak 310 NM, speed 9 knot, berangkat Selasa 16:45:00 WIB. Berapa ETA akurat hingga ke detik?", o:["Kamis, 03:11:40 WIB","Rabu, 03:11:40 WIB","Kamis, 02:11:40 WIB","Kamis, 03:11:20 WIB"], k:22, h:"Bagi 310 ÷ 9 = 34,4444 jam. Sisa koma × 60 jadi menit, sisa koma menit × 60 jadi detik.", e:"310 ÷ 9 = 34 jam 26 menit 40 detik. Menit: 45 + 26 = 71 → 11 menit (+1 jam). Jam: 16 + 34 + 1 = 51 → +2 hari (Selasa→Kamis), 51 − 48 = 03. Hasil: Kamis, 03:11:40 WIB." },
+        { id:"A02", bab:"Bab 1 ETA", q:"Jarak 237 NM, speed 8 knot, berangkat Senin 22:40:00 WIB. Berapa ETA akurat hingga ke detik?", o:["Selasa, 04:17:30 WIB","Rabu, 04:17:30 WIB","Rabu, 03:17:30 WIB","Rabu, 04:17:15 WIB"], k:17, h:"237 ÷ 8 = 29,625 jam. Ingat 0,625 × 60 = 37,5 menit!", e:"237 ÷ 8 = 29 jam 37 menit 30 detik. Menit: 40 + 37 = 77 → 17 menit (+1 jam). Jam: 22 + 29 + 1 = 52 → +2 hari (Senin→Rabu), 52 − 48 = 04. Hasil: Rabu, 04:17:30 WIB." },
+        { id:"A03", bab:"Bab 2 Kompas Error", q:"True Course (T) = 135°, Variasi = 3° W, Deviasi = 2° E. Berapakah Haluan Kompas (C)?", o:["134°","140°","136°","130°"], k:16, h:"Turun T → M → C: West ditambah (+), East dikurangi (−).", e:"T→M: 135° + 3°(W) = 138° (M). M→C: 138° − 2°(E) = 136° (C). Kompas Error = 1° W." },
+        { id:"A04", bab:"Bab 2 Kompas Error", q:"Haluan Kompas (C) = 280°, Deviasi = 4° W, Variasi = 1° E. Berapakah Haluan Sejati (T)?", o:["283°","275°","285°","277°"], k:19, h:"Naik C → T pakai mantra CADET: East ditambah (+), West dikurangi (−).", e:"C→M: 280° − 4°(W) = 276° (M). M→T: 276° + 1°(E) = 277° (T). CE = 3° W." },
+        { id:"A05", bab:"Bab 3 Baringan", q:"Haluan sejati kapal 075°, mercusuar tepat di Melintang Kanan / Timur relatif (090°). Berapa baringan sejatinya?", o:["165°","345°","120°","195°"], k:22, h:"Baringan Sejati = Haluan Kapal + 090°.", e:"075° + 090° = 165°." },
+        { id:"A06", bab:"Bab 3 Baringan", q:"Haluan sejati 330°, pulau terlihat di Haluan Kanan / Timur Laut relatif (045°). Berapa baringan sejatinya?", o:["285°","015°","045°","375°"], k:17, h:"330° + 045° = 375°. Jika ≥ 360°, kurangi 360°!", e:"330° + 045° = 375° − 360° = 015°." },
+        { id:"A07", bab:"Bab 7 UKC", q:"Kedalaman peta 11,8 m, pasang 1,6 m, draft kapal 8,4 m, squat 0,6 m. Berapakah UKC kapal?", o:["5,0 meter","3,8 meter","4,4 meter","4,0 meter"], k:16, h:"UKC = (Kedalaman Peta + Pasang) − (Draft + Squat).", e:"(11,8 + 1,6) − (8,4 + 0,6) = 13,4 − 9,0 = 4,4 meter." },
+        { id:"A08", bab:"Bab 14 Jangkar", q:"Kedalaman laut 22 meter, cuaca normal. Pakai rumus praktis (Kedalaman × 5) ÷ 27,5 m, berapa segel rantai yang ideal diarea?", o:["2 segel (55 meter)","3 segel (82,5 meter)","5 segel (137,5 meter)","4 segel (110 meter)"], k:19, h:"22 × 5 = 110 m, lalu bagi 27,5 m per segel.", e:"22 × 5 = 110 meter ÷ 27,5 = tepat 4 segel (110 meter), cocok untuk kedalaman 18–27 meter." },
+        { id:"A09", bab:"Bab 15 Sunrise/Sunset", q:"Kapal di perairan Padang bujur 100° E (WIB, patokan 105° E). LMT Sunset = 18:10. Jam berapa Sunset / awal waktu berbuka puasa (WIB)?", o:["18:30 WIB","17:50 WIB","18:10 WIB","18:20 WIB"], k:22, h:"100° E ada 5° ke Barat dari 105° E → lebih lambat (+ 5 × 4 menit).", e:"Selisih 5° ke Barat = +20 menit. 18:10 + 20 menit = 18:30 WIB." },
+        { id:"A10", bab:"Bab 15 Sunrise/Sunset", q:"Kapal dekat Belawan bujur 99° E (WIB, patokan 105° E). LMT Sunrise = 06:00. Jam berapa Sunrise dalam WIB?", o:["05:36 WIB","06:24 WIB","06:12 WIB","06:00 WIB"], k:17, h:"Selisih 6° ke Barat dari 105° E → 6 × 4 = +24 menit.", e:"105° − 99° = 6° ke Barat → lebih lambat 24 menit. 06:00 + 24 menit = 06:24 WIB." },
+        { id:"A11", bab:"Bab 4 P2TL", q:"Malam hari kapal tenaga terlihat di sisi kanan kapal kita menampakkan lampu lambung MERAH, baringan tetap & jarak makin dekat. Tindakan wajib kapal kita adalah...", o:["Pertahankan haluan dan tambah kecepatan","Belok tajam ke kiri memotong haluannya","Menyimpang (give-way) dengan belok kanan atau kurangi speed lewat buritannya","Bunyikan 1 tiup panjang lalu berhenti"], k:16, h:"Situasi Crossing (Aturan 15): kapal di kanan kita (terlihat lampu merah) = kita yang wajib mengalah!", e:"Kita adalah Give-Way Vessel. Wajib menyimpang tegas ke kanan atau kurangi kecepatan agar lewat di belakang buritannya." },
+        { id:"A12", bab:"Bab 4 P2TL", q:"Saat jaga malam, kamu melihat 1 lampu PUTIH tunggal di depan dan jarak makin dekat (Overtaking). Siapa yang wajib menghindar?", o:["Kapal yang disusul wajib belok kanan","Kapal yang lebih kecil","Dua-duanya wajib berhenti","Kapal kita yang menyusul wajib menjauhi jalur kapal yang disusul"], k:19, h:"Aturan 13 P2TL: setiap kapal yang menyusul wajib menghindari kapal yang disusul.", e:"Kapal penyusul (Overtaking Vessel) wajib tetap menjauhi jalur kapal yang disusul sampai benar-benar lewat dan bebas." },
+        { id:"A13", bab:"Bab 4 P2TL", q:"Dua kapal tenaga berhadapan persis (Head-On) di laut terbuka. Apa tindakan wajib kedua kapal menurut P2TL Aturan 14?", o:["Masing-masing mengubah haluan ke KANAN agar berpapasan lambung kiri dengan lambung kiri","Masing-masing belok ke kiri","Kapal yang lebih lambat berhenti","Membunyikan 5 tiup pendek lalu jalan lurus"], k:22, h:"Adu banteng (Head-On) selalu buang ke KANAN!", e:"Sesuai Aturan 14, kedua kapal wajib mengubah haluan ke kanan sehingga berpapasan port-to-port." },
+        { id:"A14", bab:"Bab 4 Lampu Kapal", q:"Malam hari terlihat 2 lampu MERAH keliling tersusun vertikal tanpa lampu lambung. Apa arti lampu tersebut?", o:["Kapal Pandu sedang bertugas","Kapal Tidak Terkendali (NUC) yang tidak mempunyai laju terhadap air","Kapal sedang labuh jangkar","Kapal penangkap ikan"], k:17, h:"Merah-Merah vertikal = NUC (Not Under Command).", e:"2 lampu merah vertikal adalah tanda kapal NUC. Tanpa lampu lambung berarti kapal tidak bergerak terhadap air." },
+        { id:"A15", bab:"Bab 5 IALA-A", q:"Di wilayah IALA-A (Indonesia), saat kapal MASUK dari laut menuju pelabuhan, pelampung warna apa yang berada di sisi KIRI (Port)?", o:["Hijau berbentuk kerucut","Kuning bertanda silang","Merah berbentuk silinder (can)","Hitam-merah-hitam"], k:16, h:"Masuk pelabuhan IALA-A: Merah Kiri, Hijau Kanan.", e:"Di IALA-A saat masuk pelabuhan, sisi Kiri (Port) ditandai pelampung Merah (silinder) dan Kanan (Starboard) Hijau (kerucut)." },
+        { id:"A16", bab:"Bab 5 IALA-A", q:"Pelampung Cardinal Mark berwarna hitam di atas dan kuning di bawah, dua kerucut mengarah ke ATAS, lampu berkedip terus-menerus (Q/VQ). Di sisi mana perairan aman?", o:["Sebelah Timur (E)","Sebelah Selatan (S)","Sebelah Barat (W)","Sebelah Utara (N) pelampung"], k:19, h:"Kedip terus tanpa henti = angka jam 12 (Utara).", e:"North Cardinal Mark menandakan perairan aman berada di sebelah Utara (N) pelampung." },
+        { id:"A17", bab:"Bab 6 Radar", q:"Di Radar ARPA terbaca CPA = 0.08 NM dan TCPA = 8 menit. Apa artinya bagi Perwira Jaga?", o:["Risiko tubrukan sangat tinggi dalam 8 menit, segera olah gerak menghindar","Target aman lewat jauh","Target sudah menjauh 8 menit lalu","Radar harus di-restart"], k:22, h:"CPA mendekati 0.0 NM dengan TCPA kecil = bahaya tubrukan!", e:"CPA 0.08 NM (~148 m) dalam 8 menit berarti bahaya tubrukan nyata. Segera lapor Perwira Jaga/Nakhoda dan olah gerak sesuai P2TL." },
+        { id:"A18", bab:"Bab 8 Beaufort", q:"Saat mengisi Log Book, angin bertiup 22–27 knot, gelombang besar 3–4 m mulai terbentuk dan buih putih makin luas. Ini Skala Beaufort berapa?", o:["Beaufort 2 (Light Breeze)","Beaufort 6 (Strong Breeze / Angin Kencang)","Beaufort 0 (Calm)","Beaufort 12 (Hurricane)"], k:17, h:"Beaufort 6 = angin kencang 22–27 knot.", e:"Kecepatan angin 22–27 knot dengan ombak 3–4 meter adalah ciri Skala Beaufort 6 (Strong Breeze)." },
+        { id:"A19", bab:"Bab 7 Squat", q:"Apa yang terjadi pada sarat (draft) kapal saat melaju kencang di perairan dangkal akibat efek Squat?", o:["Kapal terangkat lebih tinggi","Draft tidak berubah sama sekali","Kapal tersedot turun lebih dalam sehingga UKC makin tipis","Kecepatan kapal otomatis nol"], k:16, h:"Efek Squat menyedot lambung kapal ke bawah di air dangkal!", e:"Efek Squat menyebabkan kapal turun lebih dalam (mengurangi UKC) dan besarnya meningkat sebanding dengan kuadrat kecepatan." },
+        { id:"A20", bab:"Bab 9 Kemudi", q:"Pandu memerintahkan \"Midships\" lalu \"Steady\". Apa tindakan Juru Mudi yang benar?", o:["Putar kemudi penuh ke kanan","Pindah ke autopilot tanpa lapor","Biarkan kemudi di sudut terakhir","Ulangi perintah, luruskan kemudi ke 0°, lalu tahan haluan tepat pada derajat kompas saat itu"], k:19, h:"Midships = 0°, Steady = tahan haluan saat itu.", e:"Wajib repeat back, kembalikan kemudi ke 0° (Midships), lalu pertahankan haluan (Steady)." },
+        { id:"A21", bab:"Bab 9 Kemudi", q:"Apa arti perintah kemudi \"Nothing to Port\" dari Nakhoda atau Pandu?", o:["Haluan kapal tidak boleh melenceng sedikit pun ke KIRI","Putar kemudi penuh ke kiri","Tidak ada kapal di kiri","Matikan kemudi kiri"], k:22, h:"Port = Kiri; Nothing to Port = jangan jatuh ke kiri!", e:"Juru Mudi harus menjaga agar haluan tidak menyimpang ke kiri dari haluan yang diperintahkan." },
+        { id:"A22", bab:"Bab 10 Radio VHF", q:"Kapal mengalami kebocoran hebat dan terancam tenggelam di laut. Panggilan darurat apa yang wajib dipancarkan di VHF Channel 16?", o:["PAN-PAN (3x)","MAYDAY, MAYDAY, MAYDAY","SÉCURITÉ (3x)","STAND-BY (3x)"], k:17, h:"Bahaya nyawa/tenggelam = Distress Call.", e:"MAYDAY (3x) di VHF Ch 16 adalah panggilan darurat tingkat tertinggi (Distress) saat nyawa atau kapal terancam langsung." },
+        { id:"A23", bab:"Bab 10 Radio VHF", q:"Bagaimana ejaan Alfabet Fonetik Internasional yang benar untuk huruf M - V - A?", o:["Mary – Victor – Alpha","Mike – Victory – America","Mike – Victor – Alfa","Metro – Victor – Alfa"], k:16, h:"M=Mike, V=Victor, A=Alfa.", e:"Standar maritim IMO/ITU: M = Mike, V = Victor, A = Alfa." },
+        { id:"A24", bab:"Bab 11 Suling", q:"Kapal lain membunyikan 5 tiup pendek cepat (•••••) dari sulingnya. Apa artinya?", o:["Belok ke kanan","Belok ke kiri","Mesin mundur","Ragu atas tindakan kita / peringatan bahaya tubrukan"], k:19, h:"5 pendek = sinyal ragu / warning!", e:"Sesuai P2TL Aturan 34(d), 5 tiup pendek atau lebih menandakan keraguan atau peringatan bahaya tubrukan." },
+        { id:"A25", bab:"Bab 11 Sosok Benda", q:"Siang hari terlihat kapal memasang 3 bola hitam tersusun vertikal. Apa artinya?", o:["Kapal sedang kandas (Aground)","Kapal sedang labuh jangkar","Kapal sedang menunda","Kapal sedang berlayar dengan layar"], k:22, h:"1 bola = labuh, 2 bola = NUC, 3 bola = ...", e:"3 bola hitam vertikal adalah sosok benda siang hari untuk kapal yang sedang KANDAS." },
+        { id:"A26", bab:"Bab 12 Peta Laut", q:"Saat mengukur jarak (NM) di peta laut kertas Mercator, skala mana yang WAJIB dipakai?", o:["Skala Bujur di atas/bawah peta","Skala Lintang di tepi kiri/kanan peta sejajar posisi kapal","Penggaris sentimeter biasa","Mawar pedoman"], k:17, h:"1 menit Lintang (1') selalu = 1 NM.", e:"Di peta Mercator hanya Skala Lintang (kiri/kanan) yang konstan untuk mengukur jarak dalam Nautical Miles." },
+        { id:"A27", bab:"Bab 12 Pasang Surut", q:"Dalam aturan cepat pasang surut Rule of Twelfths (6 jam), bagaimana urutan kenaikan air per jamnya?", o:["2 - 2 - 2 - 2 - 2 - 2","6 - 3 - 2 - 1 - 0 - 0","1 - 2 - 3 - 3 - 2 - 1 (per 12 bagian)","1 - 1 - 4 - 4 - 1 - 1"], k:16, h:"Paling deras di jam ke-3 dan ke-4!", e:"Pola Rule of Twelfths adalah 1/12, 2/12, 3/12, 3/12, 2/12, 1/12 dari total tunggang pasang." },
+        { id:"A28", bab:"Bab 13 Darurat MOB", q:"Kru jatuh ke laut dari lambung KANAN kapal. Apa reaksi 10 detik pertama yang paling tepat?", o:["Putar kemudi ke kiri lalu diam","Langsung melompat tanpa pelampung","Matikan mesin utama saja","Teriak MOB Starboard, lempar lifebuoy, putar kemudi ke KANAN (sisi korban), tekan tombol MOB"], k:19, h:"Putar kemudi ke sisi korban agar buritan & baling-baling menjauh!", e:"Memutar kemudi ke sisi korban menjauhkan baling-baling dari korban, sembari teriak, lempar lifebuoy, dan tekan MOB di GPS/ECDIS." },
+        { id:"A29", bab:"Bab 14 Pilot Ladder", q:"Di sisi lambung manakah Pilot Ladder (tangga pandu) idealnya dipasang saat Pandu akan naik?", o:["Di sisi lee side (terlindung dari angin & ombak) dengan anak tangga rata dan lifebuoy siaga","Di sisi yang langsung dihantam ombak besar","Tepat di dekat baling-baling buritan","Bebas tanpa lampu penerangan saat malam"], k:22, h:"Lee side = sisi yang tenang dan terlindung angin!", e:"Pilot Ladder dipasang di lee side (terlindung angin/ombak), rata, aman, tinggi sesuai permintaan Pandu, dengan lifebuoy & penerangan." },
+        { id:"A30", bab:"Bab 14 Jangkar", q:"Mengapa kode warna cat putih pada Kenter Shackle rantai jangkar penting, dan kapan idealnya naik anjungan sebelum ganti jaga?", o:["Hanya hiasan; naik anjungan pas jam ganti jaga","Menghitung jumlah segel yang keluar di air; naik anjungan minimal 15 menit sebelum ganti jaga","Menandai merek rantai; naik 10 menit sesudah jam jaga","Menandai jangkar kiri; cukup telepon dari kabin"], k:17, h:"1 mata putih = 1 segel; adaptasi mata malam butuh minimal 15 menit!", e:"Cat putih di kanan-kiri Kenter Shackle memudahkan menghitung jumlah segel di air, dan serah terima jaga idealnya 15 menit sebelumnya." }
+      ],
+
+      BRAVO: [
+        { id:"B01", bab:"Bab 1 ETA", q:"Jarak 385 NM, speed 8 knot, berangkat Kamis 19:35:00 WIB. Berapa ETA akurat hingga ke detik?", o:["Sabtu, 19:42:30 WIB","Jumat, 19:42:30 WIB","Sabtu, 19:42:15 WIB","Sabtu, 20:42:30 WIB"], k:22, h:"385 ÷ 8 = 48,125 jam. Ingat 0,125 × 60 = 7,5 menit!", e:"385 ÷ 8 = 48 jam 07 menit 30 detik. Menit: 35 + 7 = 42. Jam: 19 + 48 = 67 → +2 hari (Kamis→Sabtu), 67 − 48 = 19. Hasil: Sabtu, 19:42:30 WIB." },
+        { id:"B02", bab:"Bab 1 ETA", q:"Jarak 265 NM, speed 9 knot, berangkat Rabu 14:50:00 WIB. Berapa ETA akurat hingga ke detik?", o:["Jumat, 20:16:40 WIB","Kamis, 20:16:40 WIB","Kamis, 19:16:40 WIB","Kamis, 20:16:20 WIB"], k:17, h:"265 ÷ 9 = 29,4444 jam = 29j 26m 40d.", e:"Menit: 50 + 26 = 76 → 16 menit (+1 jam). Jam: 14 + 29 + 1 = 44 → +1 hari (Rabu→Kamis), 44 − 24 = 20. Hasil: Kamis, 20:16:40 WIB." },
+        { id:"B03", bab:"Bab 2 Kompas Error", q:"Haluan Kompas (C) = 248°, Deviasi = 4° W, Variasi = 2° E. Berapakah Haluan Sejati (T)?", o:["250°","254°","246°","242°"], k:16, h:"Naik C → T (CADET): West dikurangi, East ditambah.", e:"C→M: 248° − 4°(W) = 244°. M→T: 244° + 2°(E) = 246° (T). CE = 2° W." },
+        { id:"B04", bab:"Bab 2 Kompas Error", q:"Haluan Sejati (T) = 060°, Variasi = 2° E, Deviasi = 5° W. Berapakah Haluan Kompas (C)?", o:["057°","053°","067°","063°"], k:19, h:"Turun T → C: East dikurangi, West ditambah.", e:"T→M: 060° − 2°(E) = 058°. M→C: 058° + 5°(W) = 063° (C). CE = 3° W." },
+        { id:"B05", bab:"Bab 3 Baringan", q:"Haluan sejati 040°, kapal target tepat di Melintang Kiri / Barat relatif (270°). Berapa baringan sejatinya?", o:["310°","130°","350°","220°"], k:22, h:"040° + 270° = 310° (atau 040° − 90° + 360°).", e:"040° + 270° = 310°." },
+        { id:"B06", bab:"Bab 3 Baringan", q:"Haluan sejati 195°, suar terlihat di Buritan Kanan / Tenggara relatif (135°). Berapa baringan sejatinya?", o:["060°","330°","315°","015°"], k:17, h:"195° + 135° = ?", e:"195° + 135° = 330°." },
+        { id:"B07", bab:"Bab 7 UKC", q:"Kedalaman peta 10,4 m, pasang 1,9 m, draft kapal 7,9 m, squat 0,7 m. Berapakah UKC kapal?", o:["4,4 meter","3,1 meter","3,7 meter","2,9 meter"], k:16, h:"UKC = (10,4 + 1,9) − (7,9 + 0,7).", e:"12,3 − 8,6 = 3,7 meter." },
+        { id:"B08", bab:"Bab 14 Jangkar", q:"Perwira Jaga memerintahkan area rantai jangkar sebanyak 5 segel di air. Berapa total panjang rantai tersebut dalam meter?", o:["110 meter","165 meter","100 meter","137,5 meter"], k:19, h:"1 segel (shackle) = 27,5 meter.", e:"5 × 27,5 meter = 137,5 meter." },
+        { id:"B09", bab:"Bab 15 Sunrise/Sunset", q:"Kapal di Laut Jawa bujur 108° E (WIB, patokan 105° E). LMT Sunrise = 05:52. Jam berapa Sunrise dalam WIB?", o:["05:40 WIB","06:04 WIB","05:52 WIB","05:32 WIB"], k:22, h:"108° E ada 3° ke Timur dari 105° E → lebih cepat (− 12 menit).", e:"Selisih 3° ke Timur = −12 menit. 05:52 − 12 menit = 05:40 WIB." },
+        { id:"B10", bab:"Bab 15 Sunrise/Sunset", q:"Kapal mendekati Makassar bujur 119° E (WITA, patokan 120° E). LMT Sunset = 18:08. Jam berapa Sunset dalam WITA?", o:["18:04 WITA","18:12 WITA","18:08 WITA","18:16 WITA"], k:17, h:"119° E ada 1° ke Barat dari 120° E → lebih lambat (+4 menit).", e:"Selisih 1° ke Barat = +4 menit. 18:08 + 4 menit = 18:12 WITA." },
+        { id:"B11", bab:"Bab 4 P2TL", q:"Dalam situasi berpotongan (Crossing), jika kita Stand-On Vessel, namun kapal Give-Way tidak kunjung menghindar hingga sangat dekat, apa kewajiban kita?", o:["Tetap jalan lurus sampai bertabrakan","Mematikan lampu navigasi","Mengambil tindakan menghindar terbaik untuk mencegah tubrukan (Aturan 17)","Cukup menyalakan lampu sorot"], k:16, h:"Aturan 17 P2TL: kapal bertahan wajib bertindak jika tubrukan tak terhindarkan lagi!", e:"Stand-On Vessel awalnya mempertahankan haluan & speed, tetapi bila Give-Way tidak bertindak tepat, kita wajib segera bermanuver menghindari tubrukan." },
+        { id:"B12", bab:"Bab 4 Lampu Kapal", q:"Malam hari terlihat sebuah kapal menyalakan lampu KUNING di atas lampu putih buritan. Itu tanda kapal apa?", o:["Kapal penangkap ikan","Kapal Pandu","Kapal labuh jangkar","Kapal sedang menunda (Towing Vessel)"], k:19, h:"Lampu kuning di buritan = Towing Light!", e:"Lampu tunda (Towing Light) berwarna kuning dengan sektor sama seperti lampu buritan, dipasang tepat di atas lampu buritan putih." },
+        { id:"B13", bab:"Bab 4 Lampu Kapal", q:"Susunan lampu keliling vertikal MERAH – PUTIH – MERAH pada malam hari menandakan kapal apa?", o:["Kapal Terbatas Kemampuan Olah Geraknya (RAM)","Kapal kandas","Kapal terkungkung saratnya (CBD)","Kapal NUC"], k:22, h:"Merah-Putih-Merah = RAM (Restricted in Ability to Manoeuvre).", e:"Kapal RAM (seperti kapal keruk atau pemasang kabel bawah laut) menyalakan 3 lampu keliling vertikal Merah–Putih–Merah." },
+        { id:"B14", bab:"Bab 5 IALA-A", q:"Di perairan Indonesia (IALA-A), saat kapal MASUK ke pelabuhan dari laut, pelampung warna apa yang berada di sisi KANAN (Starboard)?", o:["Merah silinder","Hijau berbentuk kerucut (conical)","Putih-merah vertikal","Kuning-hitam"], k:17, h:"Masuk pelabuhan IALA-A: Merah Kiri, Hijau Kanan.", e:"Sisi Kanan (Starboard) saat masuk pelabuhan di wilayah IALA-A ditandai pelampung HIJAU berbentuk kerucut." },
+        { id:"B15", bab:"Bab 5 IALA-A", q:"Pelampung Cardinal Mark berwarna hitam-kuning-hitam yang berkedip 3 kali berulang (jam 3) menandakan perairan aman di sebelah...", o:["Utara (N)","Barat (W)","Timur (E) pelampung","Selatan (S)"], k:16, h:"Trik jam dinding: jam 3 ada di sebelah kanan = Timur!", e:"East Cardinal Mark berkedip 3 kali (jam 3), menandakan perairan aman berada di sebelah Timur (E) pelampung." },
+        { id:"B16", bab:"Bab 6 Radar", q:"Apa perbedaan fungsi EBL dan VRM pada layar Radar kapal?", o:["Keduanya untuk mengatur kecerahan layar","EBL untuk kecepatan, VRM untuk haluan","EBL untuk komunikasi radio, VRM untuk GPS","EBL (Electronic Bearing Line) mengukur arah baringan (°), VRM (Variable Range Marker) mengukur jarak (NM)"], k:19, h:"Bearing = arah derajat, Range = jarak!", e:"EBL adalah garis baringan elektronik untuk membaca derajat target, sedangkan VRM adalah lingkaran jarak variabel untuk mengukur jarak NM." },
+        { id:"B17", bab:"Bab 7 Squat", q:"Faktor utama apa yang paling drastis memperbesar efek Squat kapal di alur dangkal?", o:["Kuadrat kecepatan kapal (kecepatan naik 2x, squat naik 4x)","Warna cat lambung kapal","Jumlah kru di anjungan","Arah angin di buritan"], k:22, h:"Squat berbanding lurus dengan V² (kecepatan kuadrat)!", e:"Menurunkan kecepatan adalah cara tercepat dan paling efektif untuk mengurangi efek Squat di perairan dangkal." },
+        { id:"B18", bab:"Bab 3 Baringan", q:"Saat membaring kapal lain tiap 5 menit, derajat baringannya TETAP dan jaraknya terus BERKURANG (CBDR). Apa kesimpulannya?", o:["Kapal pasti lewat aman di belakang","Ada risiko bahaya tubrukan nyata!","Kapal target sedang labuh jangkar","Kompas sedang rusak"], k:17, h:"CBDR = Constant Bearing, Decreasing Range!", e:"Sesuai P2TL Aturan 7, baringan tetap dengan jarak berkurang adalah tanda utama risiko tubrukan." },
+        { id:"B19", bab:"Bab 9 Kemudi", q:"Nakhoda memerintahkan \"Hard a-Starboard\", lalu beberapa saat kemudian \"Ease to 10\". Apa artinya?", o:["Putar kemudi penuh ke kiri lalu berhenti","Matikan kemudi lalu pindah autopilot","Putar kemudi mentok penuh ke KANAN (~35°), lalu kurangi sudut kemudi menjadi 10° Kanan","Luruskan kemudi ke 0°"], k:16, h:"Hard a-Starboard = mentok kanan; Ease to 10 = kurangi ke 10°.", e:"Juru Mudi memutar kemudi mentok kanan (~35°), lalu saat diperintah Ease to 10 mengurangi sudutnya kembali ke 10° Starboard." },
+        { id:"B20", bab:"Bab 9 Kemudi", q:"Bagaimana prosedur komunikasi (Repeat Back) yang benar bagi Juru Mudi saat menerima perintah kemudi dari Nakhoda atau Pandu?", o:["Diam saja langsung putar kemudi","Cukup mengangguk kepala","Menjawab \"Oke siap\" tanpa menyebut angka","Ulangi perintah dengan lantang, putar kemudi, lalu lapor kembali saat sudut/haluan tercapai"], k:19, h:"Closed-loop communication wajib di anjungan!", e:"Repeat back mencegah salah dengar: ulangi perintah persis, laksanakan, lalu lapor saat sudah tercapai." },
+        { id:"B21", bab:"Bab 10 Radio VHF", q:"Kapal mengalami mati mesin utama (black-out) di tengah alur ramai namun tidak ada ancaman tenggelam/nyawa. Panggilan prioritas apa yang dipancarkan di VHF Ch 16?", o:["PAN-PAN, PAN-PAN, PAN-PAN","MAYDAY, MAYDAY, MAYDAY","SÉCURITÉ, SÉCURITÉ, SÉCURITÉ","ROGER, ROGER, ROGER"], k:22, h:"Mendesak (Urgency) tapi belum bahaya nyawa = PAN-PAN.", e:"PAN-PAN (3x) digunakan untuk kondisi Urgency seperti mati mesin di alur pelayaran atau kru sakit darurat." },
+        { id:"B22", bab:"Bab 10 Radio VHF", q:"Channel VHF berapakah yang khusus digunakan untuk komunikasi keselamatan navigasi antar anjungan kapal (Bridge-to-Bridge)?", o:["Channel 06","Channel 13","Channel 70","Channel 10"], k:17, h:"Ch 16 = Distress/Calling, Ch 13 = ...", e:"VHF Channel 13 adalah channel internasional untuk komunikasi keselamatan navigasi antar anjungan kapal." },
+        { id:"B23", bab:"Bab 11 Suling", q:"Apa arti isyarat suling 1 tiup pendek (•) dan 3 tiup pendek (•••) saat kapal saling melihat?", o:["1 pendek = belok kiri; 3 pendek = belok kanan","1 pendek = berhenti; 3 pendek = bahaya","1 pendek = saya sedang belok ke KANAN; 3 pendek = mesin saya jalan MUNDUR","1 pendek = minta pandu; 3 pendek = labuh jangkar"], k:16, h:"1=Kanan, 2=Kiri, 3=Mundur!", e:"Sesuai P2TL Aturan 34: 1 tiup pendek berarti mengubah haluan ke kanan, 3 tiup pendek berarti mesin sedang beroperasi mundur." },
+        { id:"B24", bab:"Bab 11 Sosok Benda", q:"Pada siang hari, kapal yang memasang 1 BOLA HITAM di bagian haluannya menandakan kapal tersebut sedang...", o:["Kandas","Menunda","Tidak terkendali (NUC)","Berlabuh jangkar (At Anchor)"], k:19, h:"1 bola hitam di haluan = ...", e:"1 bola hitam di bagian haluan adalah sosok benda siang hari untuk kapal yang sedang berlabuh jangkar." },
+        { id:"B25", bab:"Bab 14 Tali Tambat", q:"Mengapa cadet dan kru dek dilarang keras berdiri di dalam Snap-Back Zone saat proses sandar/lepas tali?", o:["Jika tali tambat yang tegang putus, tali menyabet balik dengan energi mematikan","Area tersebut licin karena cat basah","Mengganggu sinyal radar","Khusus tempat penyimpanan jangkar"], k:22, h:"Snap-back = pantulan balik tali tambat bertegangan tinggi!", e:"Tali tambat yang putus saat menahan beban kapal dapat menyabet balik seperti cambuk baja dan berakibat fatal." },
+        { id:"B26", bab:"Bab 14 Tali Tambat", q:"Tali tambat apakah yang dipasang menyilang untuk menahan kapal agar TIDAK bergerak maju atau mundur sepanjang dermaga?", o:["Breast Line","Spring Line (Forward & Aft Spring)","Heaving Line","Messenger Line"], k:17, h:"Breast merapatkan ke dermaga, yang menahan maju-mundur adalah...", e:"Spring Line berfungsi mengunci posisi kapal agar tidak bergeser maju atau mundur sepanjang dermaga." },
+        { id:"B27", bab:"Bab 12 Peta Laut", q:"Apa fungsi TSS (Traffic Separation Scheme) yang digambar berwarna magenta di peta laut pada selat ramai seperti Selat Malaka?", o:["Area khusus memancing","Zona labuh jangkar bebas","Bagan pemisah lalu lintas kapal agar arus kapal berlawanan arah terpisah rapi","Area terlarang bagi semua kapal"], k:16, h:"TSS = jalur satu arah di selat padat seperti jalan tol!", e:"TSS memisahkan jalur lalu lintas kapal berlawanan arah (P2TL Aturan 10) untuk mencegah tubrukan di perairan padat." },
+        { id:"B28", bab:"Bab 13 Darurat", q:"Bagaimana pola bunyi General Emergency Alarm (Alarm Darurat Umum) di atas kapal?", o:["1 tiup panjang terus-menerus","3 tiup pendek lalu diam","5 tiup pendek cepat","7 tiup pendek atau lebih diikuti 1 tiup panjang (••••••• ▬)"], k:19, h:"Pola wajib hafal saat safety drill!", e:"General Emergency Alarm berbunyi 7 tiup pendek atau lebih disusul 1 tiup panjang; seluruh kru segera ke Muster Station membawa lifejacket." },
+        { id:"B29", bab:"Bab 14 Jangkar", q:"Saat Jaga Jangkar (Anchor Watch), tanda paling jelas bahwa kapal mengalami Dragging Anchor (Jangkar Larat) adalah...", o:["Posisi kapal di GPS/ECDIS keluar dari swing circle dan baringan darat berubah terus","Kapal berputar pelan di dalam swing circle mengikuti arus","Lampu jangkar menyala terang","Angin tenang 4 knot"], k:22, h:"Keluar dari lingkaran aman (swing circle) = larat!", e:"Jika posisi kapal keluar dari Anchor Watch Circle dan baringan titik tetap berubah terus, segera lapor Perwira Jaga dan Nakhoda!" },
+        { id:"B30", bab:"Bab 8 Log Book", q:"Apa arti singkatan SOG, COG, dan ROT di layar navigasi anjungan?", o:["Speed Over Ground, Course Over Ground, dan Rate of Turn","Speed On Gyro, Course On Gyro, dan Right Of Turn","Safe Oil Gauge, Center Of Gravity, dan Rudder On Top","Sea Operational Guide, Chart Of Gulf, dan Radar Output"], k:17, h:"Over Ground = terhadap tanah (GPS); ROT = kecepatan belok (°/menit).", e:"SOG = kecepatan terhadap tanah, COG = haluan terhadap tanah, ROT = laju belok kapal dalam derajat per menit." }
+      ],
+
+      CHARLIE: [
+        { id:"C01", bab:"Bab 1 ETA", q:"Jarak 412 NM, speed 9 knot, berangkat Sabtu 21:50:00 WIB. Berapa ETA akurat hingga ke detik?", o:["Senin, 19:36:40 WIB","Minggu, 19:36:40 WIB","Senin, 18:36:40 WIB","Senin, 19:36:20 WIB"], k:22, h:"412 ÷ 9 = 45,7778 jam = 45j 46m 40d.", e:"Menit: 50 + 46 = 96 → 36 menit (+1 jam). Jam: 21 + 45 + 1 = 67 → +2 hari (Sabtu→Senin), 67 − 48 = 19. Hasil: Senin, 19:36:40 WIB." },
+        { id:"C02", bab:"Bab 1 ETA", q:"Jarak 294 NM, speed 8 knot, berangkat Jumat 18:25:00 WIB. Berapa ETA akurat hingga ke detik?", o:["Sabtu, 07:10:00 WIB","Minggu, 07:10:00 WIB","Minggu, 06:10:00 WIB","Minggu, 07:15:00 WIB"], k:17, h:"294 ÷ 8 = 36,75 jam = 36 jam 45 menit 00 detik.", e:"Menit: 25 + 45 = 70 → 10 menit (+1 jam). Jam: 18 + 36 + 1 = 55 → +2 hari (Jumat→Minggu), 55 − 48 = 07. Hasil: Minggu, 07:10:00 WIB." },
+        { id:"C03", bab:"Bab 2 Kompas Error", q:"True Bearing (TB) suar = 085°, Compass Bearing (CB) = 091°, dan Variasi = 2° W. Berapa Kompas Error (CE) dan Deviasinya?", o:["CE = 6° E, Dev = 4° E","CE = 6° W, Dev = 8° W","CE = 6° W, Dev = 4° W","CE = 4° W, Dev = 2° W"], k:16, h:"Compass Best (091° > 085°) → Error West (6° W). Dari Var 2° W ke CE 6° W butuh 4° W lagi!", e:"Selisih 091° − 085° = 6° W (Compass Best Error West). Karena CE = Var + Dev, maka 6° W = 2° W + 4° W → Deviasi = 4° W." },
+        { id:"C04", bab:"Bab 2 Kompas Error", q:"Haluan Kompas (C) = 115°, Deviasi = 3° E, Variasi = 1° W. Berapakah Haluan Sejati (T)?", o:["111°","119°","113°","117°"], k:19, h:"Naik C → T (CADET): East ditambah, West dikurangi.", e:"C→M: 115° + 3°(E) = 118°. M→T: 118° − 1°(W) = 117° (T). CE = 2° E." },
+        { id:"C05", bab:"Bab 3 Baringan", q:"Haluan sejati 215°, kapal lain tepat di Buritan / Selatan relatif (180°). Berapa baringan sejatinya?", o:["035°","395°","125°","305°"], k:22, h:"215° + 180° = 395° → kurangi 360°!", e:"215° + 180° = 395° − 360° = 035°." },
+        { id:"C06", bab:"Bab 3 Baringan", q:"Haluan sejati 020°, tanjung pulau di Haluan Kiri / Barat Laut relatif (315°). Berapa baringan sejatinya?", o:["065°","335°","295°","340°"], k:17, h:"020° + 315° = 335° (atau 020° − 45° + 360°).", e:"020° + 315° = 335°." },
+        { id:"C07", bab:"Bab 7 UKC", q:"Kedalaman peta 13,6 m, pasang 1,2 m, draft kapal 9,5 m, squat 0,8 m. Berapakah UKC kapal?", o:["5,3 meter","3,7 meter","4,5 meter","4,1 meter"], k:16, h:"UKC = (13,6 + 1,2) − (9,5 + 0,8).", e:"14,8 − 10,3 = 4,5 meter." },
+        { id:"C08", bab:"Bab 14 Jangkar", q:"Kedalaman laut 33 meter pada cuaca normal. Pakai rumus (Kedalaman × 5) ÷ 27,5 m, berapa segel rantai jangkar yang pas diarea?", o:["4 segel (110 meter)","3 segel (82,5 meter)","8 segel (220 meter)","6 segel (165 meter)"], k:19, h:"33 × 5 = 165 m, lalu bagi 27,5 m.", e:"165 ÷ 27,5 = tepat 6 segel (165 meter)." },
+        { id:"C09", bab:"Bab 15 Sunrise/Sunset", q:"Kapal di Selat Makassar bujur 117° E (WITA, patokan 120° E). LMT Sunset = 18:05. Jam berapa Sunset dalam WITA?", o:["18:17 WITA","17:53 WITA","18:05 WITA","18:25 WITA"], k:22, h:"117° E ada 3° ke Barat dari 120° E → lebih lambat (+12 menit).", e:"Selisih 3° ke Barat = +12 menit. 18:05 + 12 menit = 18:17 WITA." },
+        { id:"C10", bab:"Bab 15 Sunrise/Sunset", q:"Kapal di Laut Banda/Ambon bujur 128° E (WIT, patokan 135° E). LMT Sunrise = 06:04. Jam berapa Sunrise dalam WIT?", o:["05:36 WIT","06:32 WIT","06:18 WIT","06:04 WIT"], k:17, h:"128° E ada 7° ke Barat dari 135° E → + 7 × 4 = +28 menit.", e:"Selisih 7° ke Barat = +28 menit. 06:04 + 28 menit = 06:32 WIT." },
+        { id:"C11", bab:"Bab 2 Kompas Error", q:"True Course (T) = 312°, Variasi = 2° W, Deviasi = 4° W. Berapakah Haluan Kompas (C)?", o:["306°","314°","318°","310°"], k:16, h:"Turun T → C: West ditambah (+).", e:"T→M: 312° + 2°(W) = 314°. M→C: 314° + 4°(W) = 318° (C). CE = 6° W." },
+        { id:"C12", bab:"Bab 3 Baringan", q:"Saat mengambil Fix Position dengan membaring 2–3 pulau di peta kertas, berapa sudut potong ideal antar garis baringan?", o:["5°–15° agar sejajar","170°–180°","30° ke bawah","60°–120° (paling ideal mendekati 90°)"], k:19, h:"Sudut potong tegak lurus (~90°) menghasilkan titik potong paling akurat!", e:"Sudut potong 60°–120° (mendekati 90°) meminimalkan kesalahan posisi pada peta." },
+        { id:"C13", bab:"Bab 4 P2TL", q:"Menurut hierarki tanggung jawab P2TL Aturan 18, di antara kapal berikut manakah yang paling WAJIB menghindar terhadap yang lain?", o:["Kapal tenaga (Power-Driven Vessel) wajib menghindar terhadap kapal layar, kapal ikan, RAM, dan NUC","Kapal NUC wajib menghindar terhadap kapal tenaga","Kapal layar wajib menghindar terhadap kapal tenaga","Kapal RAM wajib menghindar terhadap semua kapal"], k:22, h:"Kapal tenaga paling lincah, jadi paling bawah di hierarki hak jalan!", e:"Kapal tenaga (Power-Driven) wajib menghindari NUC, RAM, kapal penangkap ikan, dan kapal layar." },
+        { id:"C14", bab:"Bab 4 Lampu Kapal", q:"3 lampu MERAH keliling tersusun vertikal pada malam hari (ditambah lampu kapal tenaga) adalah tanda kapal apa?", o:["Kapal sedang kandas","Kapal Terkungkung oleh Saratnya (CBD / Constrained by Draught)","Kapal Pandu","Kapal layar"], k:17, h:"3 Merah vertikal = CBD (Constrained by Draught)!", e:"Kapal CBD yang sangat terbatas ruang geraknya karena sarat (draft) dalam menyalakan 3 lampu merah vertikal." },
+        { id:"C15", bab:"Bab 5 IALA-A", q:"Pelampung Cardinal Mark yang berkedip 6 kali + 1 panjang (jam 6) dan 9 kali (jam 9) masing-masing menunjukkan perairan aman di sebelah...", o:["Utara (N) dan Timur (E)","Timur (E) dan Selatan (S)","Selatan (S) dan Barat (W)","Barat (W) dan Utara (N)"], k:16, h:"Jam 6 = Selatan, Jam 9 = Barat!", e:"South Cardinal = 6 kedip + 1 panjang (aman di Selatan); West Cardinal = 9 kedip (aman di Barat)." },
+        { id:"C16", bab:"Bab 5 IALA-A", q:"Pelampung bergaris vertikal MERAH-PUTIH dengan 1 bola merah di puncaknya adalah tanda apa?", o:["Isolated Danger Mark","Special Mark","East Cardinal Mark","Safe Water Mark (perairan aman di sekeliling pelampung / tengah alur)"], k:19, h:"Garis vertikal merah-putih = perairan aman!", e:"Safe Water Mark menandakan perairan aman di segala arah sekitar pelampung, sering dipakai sebagai penanda tengah alur atau fairway." },
+        { id:"C17", bab:"Bab 6 Radar", q:"Apa keunggulan utama menggunakan tampilan Radar mode North-Up dibandingkan Head-Up?", o:["Orientasi layar sejajar dengan peta laut (Utara di atas) sehingga mudah membandingkan daratan & baringan sejati","Layar tidak pernah berkedip","Tidak perlu menyalakan gyro compass","Jarak jangkau radar jadi 10x lipat"], k:22, h:"Peta laut selalu berorientasi Utara (N) di atas!", e:"Mode North-Up menjaga arah Utara (000°) di atas layar sehingga identik dengan orientasi peta laut dan gema tidak berputar saat kapal oleng/belok." },
+        { id:"C18", bab:"Bab 9 Kemudi", q:"Apa arti perintah kemudi \"Meet Her\" dan \"Nothing to Starboard\" dari Nakhoda/Pandu?", o:["Meet Her = tambah belokan; Nothing to Starboard = belok kanan penuh","Meet Her = tahan/hentikan laju belokan kapal dengan balas kemudi secukupnya; Nothing to Starboard = haluan tidak boleh jatuh ke KANAN","Meet Her = matikan mesin; Nothing to Starboard = tidak ada kapal di kanan","Keduanya berarti luruskan kemudi ke 0°"], k:17, h:"Meet Her = rem ayunan haluan; Starboard = Kanan!", e:"\"Meet Her\" berarti balas kemudi untuk menghentikan putaran haluan, sedangkan \"Nothing to Starboard\" melarang haluan melenceng ke kanan." },
+        { id:"C19", bab:"Bab 10 Radio VHF", q:"Stasiun pantai memancarkan peringatan cuaca buruk/badai dan pelampung padam di VHF Ch 16. Panggilan apa yang digunakan?", o:["MAYDAY (3x)","PAN-PAN (3x)","SÉCURITÉ, SÉCURITÉ, SÉCURITÉ","OVER AND OUT"], k:16, h:"Info keselamatan navigasi & cuaca = Safety Call!", e:"SÉCURITÉ (3x) adalah panggilan keselamatan untuk menyiarkan peringatan navigasi atau meteorologi penting." },
+        { id:"C20", bab:"Bab 11 Suling", q:"Apa arti isyarat suling 2 tiup pendek (••) saat kapal saling melihat, dan 1 tiup panjang (▬) saat mendekati tikungan alur yang terhalang?", o:["2 pendek = belok kanan; 1 panjang = mesin mundur","2 pendek = berhenti; 1 panjang = selesai olah gerak","2 pendek = minta pandu; 1 panjang = kandas","2 pendek = saya belok ke KIRI; 1 panjang = peringatan di tikungan/pandangan terhalang"], k:19, h:"2 pendek = Kiri (Port); 1 panjang = tikungan buta!", e:"Sesuai P2TL Aturan 34: 2 tiup pendek berarti belok kiri, dan 1 tiup panjang dibunyikan saat mendekati tikungan alur yang terhalang." },
+        { id:"C21", bab:"Bab 11 Sosok Benda", q:"Pada siang hari, sosok benda SILINDER HITAM tunggal dan 2 BOLA HITAM vertikal masing-masing menandakan kapal...", o:["Silinder = CBD (Terkungkung Sarat); 2 Bola Hitam = NUC (Tidak Terkendali)","Silinder = Kandas; 2 Bola Hitam = Labuh jangkar","Silinder = Menunda; 2 Bola Hitam = Kapal ikan","Silinder = Pandu; 2 Bola Hitam = RAM"], k:22, h:"Silinder = CBD (pasangan 3 merah); 2 Bola = NUC (pasangan 2 merah)!", e:"Silinder hitam adalah tanda siang kapal CBD, sedangkan 2 bola hitam vertikal adalah tanda siang kapal NUC." },
+        { id:"C22", bab:"Bab 5 IALA-A", q:"Pelampung hitam dengan garis horizontal merah di tengah dan 2 BOLA HITAM di puncaknya adalah...", o:["Safe Water Mark","Isolated Danger Mark (bahaya terpencil tepat di bawah pelampung)","South Cardinal Mark","Lateral Port Mark"], k:17, h:"2 bola hitam di puncak pelampung = bahaya terpencil!", e:"Isolated Danger Mark berdiri tepat di atas bahaya kecil seperti karang/kerangka kapal yang dikelilingi air aman." },
+        { id:"C23", bab:"Bab 14 Jangkar", q:"Apa perbedaan istilah jangkar \"Up and Down\", \"Anchor Aweigh\", dan \"Brought Up\"?", o:["Ketiganya berarti jangkar putus","Up and Down = jangkar dilepas; Anchor Aweigh = jangkar nyangkut; Brought Up = jangkar larat","Up and Down = rantai tegak lurus ke bawah; Anchor Aweigh = jangkar baru lepas dari dasar laut; Brought Up = jangkar sudah mencengkeram kuat","Up and Down = kedalaman air; Anchor Aweigh = berat jangkar; Brought Up = rantai habis"], k:16, h:"Brought Up = nyangkut mantap; Up & Down = tegak lurus; Aweigh = lepas dasar!", e:"Saat labuh: Brought Up = jangkar sudah menahan mantap. Saat angkat: Up and Down = rantai tegak lurus, lalu Anchor Aweigh = jangkar terlepas dari dasar laut." },
+        { id:"C24", bab:"Bab 14 Pilot Ladder", q:"Saat cadet mengecek Pilot Ladder, setiap maksimal berapa anak tangga harus dipasang spreader (kayu panjang anti-putar)?", o:["Setiap 2 anak tangga","Setiap 20 anak tangga","Tidak perlu spreader","Maksimal setiap 9 anak tangga (spreader panjang minimal 1,8 m)"], k:19, h:"Aturan SOLAS: spreader dipasang paling jarang tiap 9 anak tangga!", e:"Sesuai SOLAS, spreader mencegah tangga berputar dan wajib dipasang dengan jarak maksimal 9 anak tangga." },
+        { id:"C25", bab:"Bab 13 Darurat", q:"Jika kamu menemukan api kebakaran awal di atas kapal, apa urutan langkah darurat pertama yang benar?", o:["Teriak \"KEBAKARAN!\", aktifkan Fire Alarm / lapor anjungan lokasi api, lalu padamkan bila aman dengan APAR yang sesuai","Lari ke kabin untuk tidur","Langsung buka semua pintu dan ventilasi","Tunggu 10 menit sampai api membesar"], k:22, h:"Jangan hadapi api sendirian tanpa membunyikan alarm / lapor anjungan!", e:"Selalu bunyikan alarm dan lapor anjungan (Perwira Jaga) terlebih dahulu agar tim pemadam kapal segera bergerak, baru padamkan api awal bila aman." },
+        { id:"C26", bab:"Bab 15 Sunrise/Sunset", q:"Bagaimana cara praktis memperkirakan waktu Subuh dan Imsak di laut menggunakan Nautical Almanac?", o:["Sama persis dengan jam Sunrise","Cek kolom Astronomical/Nautical Twilight (~1 jam 10–20 menit sebelum Sunrise) untuk Subuh, dan Imsak 10 menit sebelum Subuh","2 jam setelah Sunset","Mengikuti jam Jakarta tanpa koreksi bujur"], k:17, h:"Subuh terjadi saat fajar shadiq (sebelum Sunrise), Imsak 10 menit sebelumnya!", e:"Waktu Subuh mengacu pada fajar astronomis (~18° di bawah ufuk / Astronomical Twilight) yang dikoreksi bujur ke waktu kapal, lalu Imsak 10 menit sebelumnya." },
+        { id:"C27", bab:"Bab 8 Log Book", q:"Sebelum mengambil alih jaga dari Perwira Jaga sebelumnya, hal wajib apa saja yang harus diperiksa?", o:["Hanya memeriksa sisa kopi di anjungan","Cukup tanda tangan Log Book saja","Posisi kapal di peta/ECDIS, haluan & speed, lalu lintas radar/visual, Night Orders Nakhoda, cuaca, & status alat navigasi","Hanya mengecek jam dinding"], k:16, h:"Pastikan situasi navigasi & perintah Nakhoda sudah 100% dipahami sebelum ambil alih!", e:"Serah terima jaga wajib memverifikasi posisi, haluan/speed, target sekitar, Night Orders Nakhoda, cuaca/arus, dan fungsi seluruh alat navigasi." },
+        { id:"C28", bab:"Bab 6 Radar", q:"Selain CPA dan TCPA, apa arti singkatan BCR (Bow Crossing Range) pada Radar ARPA?", o:["Jarak kapal target saat memotong di depan haluan kapal kita","Kecepatan mundur kapal target","Kedalaman air di haluan","Panjang rantai jangkar"], k:19, h:"Bow = Haluan, Crossing = Memotong, Range = Jarak!", e:"BCR menunjukkan seberapa dekat kapal target akan melintas di depan haluan kita—sangat penting untuk memastikan kita tidak memotong haluan terlalu mepet." },
+        { id:"C29", bab:"Bab 12 Peta Laut", q:"Saat memplot posisi koordinat 05° 30' S, 112° 45' E di peta laut kertas, di bagian mana kamu membaca angka Lintang (S) dan Bujur (E)?", o:["Lintang di tepi kiri/kanan peta, Bujur di tepi atas/bawah peta","Lintang di atas/bawah, Bujur di kiri/kanan","Keduanya di tengah peta","Keduanya di tepi kiri saja"], k:22, h:"Latitude = Left/Right (kiri/kanan), Longitude = atas/bawah!", e:"Lintang (N/S) selalu dibaca pada skala pinggir kiri/kanan peta, sedangkan Bujur (E/W) dibaca pada skala atas/bawah peta." },
+        { id:"C30", bab:"Bab 8 Log Book", q:"Apa fungsi utama BNWAS (Bridge Navigational Watch Alarm System) di anjungan kapal?", o:["Mengukur kedalaman laut","Memastikan Perwira Jaga tetap sadar/aktif; jika tidak di-reset dalam interval tertentu akan membunyikan alarm bertahap hingga ke kabin Nakhoda","Mengatur suhu AC anjungan","Mencetak peta laut otomatis"], k:17, h:"BNWAS = sistem anti-ngantuk / anti-incapacitation di anjungan!", e:"BNWAS memantau keaktifan Perwira Jaga. Jika tidak di-reset tepat waktu, alarm berbunyi di anjungan lalu berlanjut ke kabin Nakhoda/Perwira cadangan." }
+      ]
+    };
+
+    // =========================================================================
+    // 3. STATE & GLOBAL SYNC ENGINE (DUAL-MODE: FIRESTORE / RTDB / LOCAL BC)
+    // =========================================================================
+    const DEFAULT_SETTINGS = { wa: "", durationMin: 45, qCount: 20, maxStrikes: 3, fbUrl: "" };
+    const state = {
+      settings: { ...DEFAULT_SETTINGS },
+      records: [],
+      customBank: { ALPHA: [], BRAVO: [], CHARLIE: [] },
+      liveSessions: {}, // { sessionId: telemetryObj }
+      ticker: [],
+      lockedPkg: null,
+      selectedPkg: null,
+      // Active Cadet Quiz
+      active: false,
+      frozen: false,
+      sessionId: "",
+      cadetName: "",
+      pkg: "",
+      questions: [],
+      idx: 0,
+      answers: [],
+      hintUsedCur: false,
+      hintsTotal: 0,
+      correct: 0,
+      wrong: 0,
+      strikes: 0,
+      logs: [],
+      lastCheatTs: 0,
+      initWidth: 0,
+      startTime: 0,
+      remainSec: 2700,
+      timerId: null,
+      heartbeatId: null,
+      cmdPollId: null,
+      lastCmdTs: 0,
+      // Result
+      lastReport: null,
+      lastReportB64: "",
+      // Admin
+      adminOpen: false,
+      inspSessionId: null,
+      inspRec: null,
+      inspFilter: "ALL",
+      warnTargetSid: null,
+      confirmCb: null,
+      // Sync Engine handles
+      syncMode: "LOCAL", // "FIRESTORE" | "RTDB" | "LOCAL"
+      fsDb: null,
+      fsUser: null,
+      fsAppId: "default-app-id",
+      fsMod: null,
+      rtdbES: null,
+      rtdbPollId: null,
+      bc: null,
+      // Simulation
+      simRunning: false,
+      simTimerId: null
+    };
+
+    // =========================================================================
+    // 4. UTILITAS UI, AUDIO, STORAGE, BASE64
+    // =========================================================================
+    function esc(s) {
+      return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+    }
+    function fmtTime(sec) {
+      sec = Math.max(0, Math.floor(sec));
+      return `${String(Math.floor(sec/60)).padStart(2,"0")}:${String(sec%60).padStart(2,"0")}`;
+    }
+    function nowHHMMSS() { return new Date().toLocaleTimeString("id-ID", { hour12: false }); }
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; }
+      return a;
+    }
+    function encB64(obj) {
+      const bytes = new TextEncoder().encode(JSON.stringify(obj));
+      let bin = ""; bytes.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+    }
+    function decB64(str) {
+      let b = str.trim().replace(/-/g,"+").replace(/_/g,"/");
+      while (b.length % 4) b += "=";
+      const bin = atob(b);
+      return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
+    }
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg; t.classList.remove("hidden");
+      clearTimeout(t._id); t._id = setTimeout(() => t.classList.add("hidden"), 3000);
+    }
+    function copyText(txt, msg) {
+      const ta = document.createElement("textarea");
+      ta.value = txt; ta.style.cssText = "position:fixed;left:-9999px;";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); if (msg) showToast(msg); } catch (e) { showToast("Gagal menyalin."); }
+      document.body.removeChild(ta);
+    }
+    function playBeep(freq = 880, dur = 180) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = "sawtooth"; osc.frequency.value = freq; gain.gain.value = 0.12;
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); setTimeout(() => { osc.stop(); ctx.close(); }, dur);
+      } catch (e) {}
+    }
+    function showView(id) {
+      ["viewLogin","viewQuiz","viewResult","viewAdmin"].forEach(v => document.getElementById(v).classList.add("hidden"));
+      document.getElementById(id).classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function getPool(pkg) { return [...(BASE_BANK[pkg] || []), ...(state.customBank[pkg] || [])]; }
+    function getAllQuestionsMap() {
+      const m = new Map();
+      ["ALPHA","BRAVO","CHARLIE"].forEach(p => getPool(p).forEach(q => m.set(q.id, q)));
+      return m;
+    }
+    function updateClocks() {
+      const now = new Date();
+      const utc = `${String(now.getUTCHours()).padStart(2,"0")}:${String(now.getUTCMinutes()).padStart(2,"0")}:${String(now.getUTCSeconds()).padStart(2,"0")}`;
+      const w = new Date(now.getTime() + 7*3600000);
+      const wib = `${String(w.getUTCHours()).padStart(2,"0")}:${String(w.getUTCMinutes()).padStart(2,"0")}:${String(w.getUTCSeconds()).padStart(2,"0")}`;
+      document.getElementById("clockWIB").textContent = `WIB ${wib}`;
+      document.getElementById("clockUTC").textContent = `UTC ${utc}`;
+    }
+
+    function loadAllStorage() {
+      try { state.settings = { ...DEFAULT_SETTINGS, ...(JSON.parse(localStorage.getItem(STORE_SETTINGS)) || {}) }; } catch (e) {}
+      try { state.records = JSON.parse(localStorage.getItem(STORE_RECORDS)) || []; } catch (e) { state.records = []; }
+      try { const cb = JSON.parse(localStorage.getItem(STORE_CUSTOM_Q)); if (cb && cb.ALPHA) state.customBank = cb; } catch (e) {}
+      try { state.liveSessions = JSON.parse(localStorage.getItem(STORE_LIVE_LOCAL)) || {}; } catch (e) {}
+    }
+    function saveRecords() { try { localStorage.setItem(STORE_RECORDS, JSON.stringify(state.records)); } catch (e) {} }
+    function saveActiveSession() {
+      if (!state.active) return;
+      try {
+        localStorage.setItem(STORE_SESSION, JSON.stringify({
+          sessionId: state.sessionId, cadetName: state.cadetName, pkg: state.pkg,
+          questions: state.questions, idx: state.idx, answers: state.answers,
+          hintsTotal: state.hintsTotal, correct: state.correct, wrong: state.wrong,
+          strikes: state.strikes, logs: state.logs, startTime: state.startTime,
+          remainSec: state.remainSec, frozen: state.frozen
+        }));
+      } catch (e) {}
+    }
+    function clearActiveSession() { try { localStorage.removeItem(STORE_SESSION); } catch (e) {} }
+
+    function pushTicker(msg, type = "info") {
+      state.ticker.unshift({ ts: nowHHMMSS(), msg, type });
+      if (state.ticker.length > 40) state.ticker.pop();
+      renderTicker();
+    }
+    function clearTicker() { state.ticker = []; renderTicker(); }
+    function renderTicker() {
+      const box = document.getElementById("liveTicker");
+      if (!box) return;
+      if (!state.ticker.length) {
+        box.innerHTML = `<div style="color:var(--muted);">Menunggu aktivitas cadet secara real-time... Klik "⚡ Simulasi 3 Cadet Live" untuk demo cepat!</div>`;
+        return;
+      }
+      box.innerHTML = state.ticker.map(t => {
+        const col = t.type === "warn" ? "#f87171" : t.type === "ok" ? "#34d399" : t.type === "cmd" ? "#fbbf24" : "#cbd5e1";
+        return `<div class="ticker-item"><span style="color:var(--cyan);flex-shrink:0;">[${t.ts}]</span><span style="color:${col};">${esc(t.msg)}</span></div>`;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 5. DUAL-MODE REAL-TIME SYNC ENGINE (A: FIRESTORE, B: RTDB, D: LOCAL BC)
+    // =========================================================================
+    function updateSyncStatusUI() {
+      const lbl = document.getElementById("topSyncLabel");
+      const badge = document.getElementById("syncModeBadge");
+      const adm = document.getElementById("admSyncText");
+      let txt = "Local Real-Time (BroadcastChannel)";
+      if (state.syncMode === "FIRESTORE") txt = "Live Cloud (Firestore Auto)";
+      else if (state.syncMode === "RTDB") txt = "Live Cloud (Firebase RTDB)";
+      lbl.textContent = txt;
+      badge.textContent = txt;
+      if (adm) adm.textContent = txt;
+    }
+
+    async function initSyncEngine() {
+      // Mode D: BroadcastChannel + storage listener (always active for instant same-device sync)
+      try {
+        state.bc = new BroadcastChannel("asike_v3_proctor");
+        state.bc.onmessage = (ev) => handleLocalBroadcast(ev.data);
+      } catch (e) {}
+      window.addEventListener("storage", (e) => {
+        if (e.key === STORE_LIVE_LOCAL && e.newValue) {
+          try {
+            const incoming = JSON.parse(e.newValue);
+            Object.values(incoming).forEach(s => mergeLiveSession(s));
+          } catch (err) {}
+        }
+        if (e.key === STORE_CMD_LOCAL && e.newValue && state.active) {
+          try {
+            const cmds = JSON.parse(e.newValue);
+            if (cmds[state.sessionId]) handleIncomingCommand(cmds[state.sessionId]);
+          } catch (err) {}
+        }
+      });
+
+      // Mode A: Auto Firebase Canvas (__firebase_config)
+      if (typeof __firebase_config !== "undefined" && __firebase_config) {
+        try {
+          const cfg = typeof __firebase_config === "string" ? JSON.parse(__firebase_config) : __firebase_config;
+          state.fsAppId = typeof __app_id !== "undefined" ? __app_id : "default-app-id";
+          const [appMod, authMod, fsMod] = await Promise.all([
+            import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+            import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+            import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+          ]);
+          const app = appMod.initializeApp(cfg);
+          const auth = authMod.getAuth(app);
+          if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+            await authMod.signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await authMod.signInAnonymously(auth);
+          }
+          state.fsUser = auth.currentUser;
+          state.fsDb = fsMod.getFirestore(app);
+          state.fsMod = fsMod;
+          state.syncMode = "FIRESTORE";
+          updateSyncStatusUI();
+          startFirestoreAdminListeners();
+          return;
+        } catch (e) { console.warn("Firestore auto init skipped:", e); }
+      }
+
+      // Mode B: GitHub Pages Firebase RTDB REST
+      if ((state.settings.fbUrl || "").trim()) {
+        state.syncMode = "RTDB";
+        updateSyncStatusUI();
+        startRtdbAdminListener();
+      } else {
+        state.syncMode = "LOCAL";
+        updateSyncStatusUI();
+      }
+    }
+
+    function handleLocalBroadcast(msg) {
+      if (!msg) return;
+      if (msg.type === "TELEMETRY" && msg.payload) mergeLiveSession(msg.payload);
+      if (msg.type === "CMD" && msg.sessionId === state.sessionId && state.active) handleIncomingCommand(msg.cmd);
+      if (msg.type === "RESULT" && msg.rec) {
+        const idx = state.records.findIndex(r => r.sessionId === msg.rec.sessionId);
+        if (idx >= 0) state.records[idx] = msg.rec; else state.records.unshift(msg.rec);
+        saveRecords();
+        if (state.adminOpen) { renderAdmTable(); renderAdmBabStats(); }
+      }
+    }
+
+    function mergeLiveSession(s) {
+      if (!s || !s.sessionId) return;
+      const prev = state.liveSessions[s.sessionId];
+      // Detect new events for Live Ticker & Radar Alarm
+      if (prev) {
+        if ((s.strikes || 0) > (prev.strikes || 0)) {
+          const lastLog = (s.logs && s.logs.length) ? s.logs[s.logs.length - 1] : "Pelanggaran";
+          pushTicker(`⚠️ ${s.cadetName} (${s.pkg}) ${lastLog}! Strike ${s.strikes}/${s.maxStrikes || 3}`, "warn");
+          if (state.adminOpen && document.getElementById("radarAlarmToggle")?.checked) playBeep(960, 260);
+        } else if ((s.correct || 0) > (prev.correct || 0)) {
+          pushTicker(`✅ ${s.cadetName} (${s.pkg}) menjawab Soal #${(prev.currentIdx || 0) + 1} BENAR (Skor ${s.score}%)`, "ok");
+        } else if ((s.wrong || 0) > (prev.wrong || 0)) {
+          pushTicker(`❌ ${s.cadetName} (${s.pkg}) menjawab Soal #${(prev.currentIdx || 0) + 1} SALAH (Skor ${s.score}%)`, "warn");
+        } else if (s.status === "finished" && prev.status !== "finished") {
+          pushTicker(`🏁 ${s.cadetName} (${s.pkg}) SELESAI UJIAN — Nilai Akhir ${s.score}%`, "ok");
+        }
+      } else {
+        pushTicker(`📡 ${s.cadetName} (${s.pkg}) terhubung ke Live Radar (Soal #${(s.currentIdx || 0) + 1})`, "info");
+      }
+      state.liveSessions[s.sessionId] = s;
+      if (state.adminOpen) {
+        renderRadarCards();
+        if (state.inspSessionId === s.sessionId) refreshLiveInspector(s);
+      }
+    }
+
+    // Firestore Listeners (Mode A)
+    function startFirestoreAdminListeners() {
+      if (!state.fsDb || !state.fsUser || !state.fsMod) return;
+      const { collection, onSnapshot } = state.fsMod;
+      const colLive = collection(state.fsDb, "artifacts", state.fsAppId, "public", "data", "live_sessions");
+      onSnapshot(colLive, (snap) => {
+        snap.forEach(d => mergeLiveSession(d.data()));
+      }, (err) => console.warn("FS live_sessions err:", err));
+
+      const colRes = collection(state.fsDb, "artifacts", state.fsAppId, "public", "data", "exam_results");
+      onSnapshot(colRes, (snap) => {
+        const map = new Map(state.records.map(r => [r.sessionId, r]));
+        snap.forEach(d => { const x = d.data(); if (x && x.sessionId) map.set(x.sessionId, x); });
+        state.records = Array.from(map.values()).sort((a,b) => (b.updatedAt||0) - (a.updatedAt||0));
+        saveRecords();
+        if (state.adminOpen) { renderAdmTable(); renderAdmBabStats(); }
+      }, (err) => console.warn("FS exam_results err:", err));
+    }
+
+    // RTDB Listener via SSE + 2s Fallback Polling (Mode B)
+    function startRtdbAdminListener() {
+      stopRtdbAdminListener();
+      const fb = (state.settings.fbUrl || "").trim().replace(/\/+$/,"");
+      if (!fb) return;
+
+      try {
+        const es = new EventSource(`${fb}/asike_v3/live_sessions.json`);
+        es.addEventListener("put", (e) => {
+          try {
+            const p = JSON.parse(e.data);
+            if (!p || !p.data) return;
+            if (p.path === "/") Object.values(p.data).forEach(s => mergeLiveSession(s));
+            else if (p.data.sessionId) mergeLiveSession(p.data);
+          } catch (err) {}
+        });
+        es.addEventListener("patch", (e) => {
+          try {
+            const p = JSON.parse(e.data);
+            if (p && p.data && p.data.sessionId) mergeLiveSession(p.data);
+          } catch (err) {}
+        });
+        state.rtdbES = es;
+      } catch (e) {}
+
+      // Fallback fast polling every 2s when Admin is open
+      state.rtdbPollId = setInterval(async () => {
+        if (!state.adminOpen) return;
+        try {
+          const r = await fetch(`${fb}/asike_v3/live_sessions.json`);
+          if (r.ok) {
+            const d = await r.json();
+            if (d && typeof d === "object") Object.values(d).forEach(s => mergeLiveSession(s));
+          }
+        } catch (e) {}
+      }, 2000);
+    }
+    function stopRtdbAdminListener() {
+      if (state.rtdbES) { try { state.rtdbES.close(); } catch (e) {} state.rtdbES = null; }
+      clearInterval(state.rtdbPollId);
+    }
+
+    // Push Cadet Telemetry to ALL active channels
+    async function broadcastTelemetry(forceStatus) {
+      if (!state.sessionId) return;
+      const total = state.questions.length || 20;
+      const answeredCount = state.answers.filter(Boolean).length;
+      const curQ = state.questions[state.idx] || {};
+      const matrix = state.questions.map((q, i) => {
+        const a = state.answers[i];
+        return {
+          num: i + 1, id: q.id, bab: q.bab,
+          status: a ? (a.isCorrect ? "correct" : "wrong") : (i === state.idx && state.active ? "current" : "pending"),
+          chosen: a ? a.chosen : "", correct: a ? a.correct : "", hintUsed: a ? a.hintUsed : false, answeredAt: a ? a.answeredAt : ""
+        };
+      });
+      const st = forceStatus || (state.frozen ? "frozen" : (state.strikes > 0 ? "warning" : "active"));
+      const payload = {
+        sessionId: state.sessionId, cadetName: state.cadetName, pkg: state.pkg, status: st,
+        currentIdx: state.idx, currentBab: curQ.bab || "-", currentQuestionText: curQ.q || "-",
+        total, answered: answeredCount, correct: state.correct, wrong: state.wrong,
+        remaining: total - answeredCount, hints: state.hintsTotal,
+        score: Math.round((state.correct / total) * 100),
+        elapsedSec: Math.max(0, ((state.settings.durationMin || 45) * 60) - state.remainSec),
+        remainSec: state.remainSec, strikes: state.strikes, maxStrikes: state.settings.maxStrikes || 3,
+        logs: state.logs, questionMatrix: matrix, lastHeartbeat: Date.now()
+      };
+
+      // Local storage + BroadcastChannel
+      try {
+        const all = JSON.parse(localStorage.getItem(STORE_LIVE_LOCAL)) || {};
+        all[payload.sessionId] = payload;
+        localStorage.setItem(STORE_LIVE_LOCAL, JSON.stringify(all));
+      } catch (e) {}
+      if (state.bc) { try { state.bc.postMessage({ type: "TELEMETRY", payload }); } catch (e) {} }
+
+      // Firestore (Mode A)
+      if (state.syncMode === "FIRESTORE" && state.fsDb && state.fsUser && state.fsMod) {
+        try {
+          const { doc, setDoc } = state.fsMod;
+          await setDoc(doc(state.fsDb, "artifacts", state.fsAppId, "public", "data", "live_sessions", payload.sessionId), payload);
+        } catch (e) {}
+      }
+      // RTDB (Mode B)
+      const fb = (state.settings.fbUrl || "").trim().replace(/\/+$/,"");
+      if (fb) {
+        try {
+          fetch(`${fb}/asike_v3/live_sessions/${encodeURIComponent(payload.sessionId)}.json`, {
+            method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+          }).catch(() => {});
+        } catch (e) {}
+      }
+    }
+
+    // Send Remote Command (Admin 2/O -> Cadet)
+    async function sendRemoteCommand(sessionId, action, message = "") {
+      const cmd = { action, message, ts: Date.now() };
+      const target = state.liveSessions[sessionId];
+
+      // Handle Simulated Cadet directly
+      if (target && target.isSim) {
+        if (action === "warn") pushTicker(`📢 2/O menegur ${target.cadetName}: "${message}"`, "cmd");
+        else if (action === "freeze") { target.status = "frozen"; pushTicker(`❄️ 2/O membekukan layar ${target.cadetName}`, "cmd"); }
+        else if (action === "unfreeze") { target.status = target.strikes > 0 ? "warning" : "active"; pushTicker(`▶️ 2/O melanjutkan ujian ${target.cadetName}`, "cmd"); }
+        else if (action === "force_submit") { target.status = "finished"; pushTicker(`⛔ 2/O memaksa submit ujian ${target.cadetName}`, "warn"); }
+        renderRadarCards();
+        showToast(`Perintah "${action}" dikirim ke ${target.cadetName}!`);
+        return;
+      }
+
+      // Local storage + BroadcastChannel
+      try {
+        const cmds = JSON.parse(localStorage.getItem(STORE_CMD_LOCAL)) || {};
+        cmds[sessionId] = cmd;
+        localStorage.setItem(STORE_CMD_LOCAL, JSON.stringify(cmds));
+      } catch (e) {}
+      if (state.bc) { try { state.bc.postMessage({ type: "CMD", sessionId, cmd }); } catch (e) {} }
+
+      // Firestore (Mode A)
+      if (state.syncMode === "FIRESTORE" && state.fsDb && state.fsUser && state.fsMod) {
+        try {
+          const { doc, setDoc } = state.fsMod;
+          await setDoc(doc(state.fsDb, "artifacts", state.fsAppId, "public", "data", "remote_commands", sessionId), cmd);
+        } catch (e) {}
+      }
+      // RTDB (Mode B)
+      const fb = (state.settings.fbUrl || "").trim().replace(/\/+$/,"");
+      if (fb) {
+        try {
+          await fetch(`${fb}/asike_v3/remote_commands/${encodeURIComponent(sessionId)}.json`, {
+            method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cmd)
+          });
+        } catch (e) {}
+      }
+      pushTicker(`📢 Perintah "${action.toUpperCase()}" dikirim ke ${target ? target.cadetName : sessionId}`, "cmd");
+      showToast(`Perintah jarak jauh terkirim!`);
+    }
+
+    function handleIncomingCommand(cmd) {
+      if (!cmd || !cmd.ts || cmd.ts <= state.lastCmdTs) return;
+      state.lastCmdTs = cmd.ts;
+      if (cmd.action === "warn") {
+        playBeep(920, 320);
+        document.getElementById("proctorWarnText").textContent = cmd.message || "Fokus ces, perhatikan layar ujian lo!";
+        document.getElementById("proctorWarnModal").classList.remove("hidden");
+      } else if (cmd.action === "freeze") {
+        state.frozen = true;
+        document.getElementById("freezeOverlay").classList.remove("hidden");
+        broadcastTelemetry("frozen");
+      } else if (cmd.action === "unfreeze") {
+        state.frozen = false;
+        document.getElementById("freezeOverlay").classList.add("hidden");
+        broadcastTelemetry();
+      } else if (cmd.action === "force_submit") {
+        state.frozen = false;
+        document.getElementById("freezeOverlay").classList.add("hidden");
+        finishQuiz("DIPAKSA SUBMIT 2/O");
+      }
+    }
+    function closeProctorWarn() { document.getElementById("proctorWarnModal").classList.add("hidden"); }
+
+    function startCadetCommandListener() {
+      clearInterval(state.cmdPollId);
+      if (state.syncMode === "FIRESTORE" && state.fsDb && state.fsUser && state.fsMod) {
+        const { doc, onSnapshot } = state.fsMod;
+        onSnapshot(doc(state.fsDb, "artifacts", state.fsAppId, "public", "data", "remote_commands", state.sessionId), (snap) => {
+          if (snap.exists() && state.active) handleIncomingCommand(snap.data());
+        }, () => {});
+      }
+      const fb = (state.settings.fbUrl || "").trim().replace(/\/+$/,"");
+      if (fb) {
+        state.cmdPollId = setInterval(async () => {
+          if (!state.active) return;
+          try {
+            const r = await fetch(`${fb}/asike_v3/remote_commands/${encodeURIComponent(state.sessionId)}.json`);
+            if (r.ok) { const d = await r.json(); if (d) handleIncomingCommand(d); }
+          } catch (e) {}
+        }, 2000);
+      }
+    }
+
+    // =========================================================================
+    // 6. ANTI-CHEAT MULTI-SENSOR ENGINE (CADET)
+    // =========================================================================
+    ["contextmenu","copy","cut","paste","selectstart","dragstart"].forEach(ev => {
+      document.addEventListener(ev, e => { if (state.active) { e.preventDefault(); showToast("Aksi diblokir selama ujian!"); } });
+    });
+    document.addEventListener("keydown", e => {
+      if (!state.active) return;
+      const k = e.key.toLowerCase();
+      if (e.key === "F12" || e.key === "PrintScreen" || (e.ctrlKey && e.shiftKey && ["i","j","c"].includes(k)) || (e.ctrlKey && ["u","c","v","x","s","p"].includes(k))) {
+        e.preventDefault();
+        triggerViolation("Tombol Terlarang (" + e.key + ")");
+      }
+    });
+
+    function triggerViolation(reason) {
+      if (!state.active || state.frozen) return;
+      const now = Date.now();
+      if (now - state.lastCheatTs < 1500) return;
+      state.lastCheatTs = now;
+
+      state.strikes += 1;
+      const ts = nowHHMMSS();
+      state.logs.push(`${ts} — ${reason}`);
+      playBeep(880, 220);
+      saveActiveSession();
+      broadcastTelemetry(state.strikes >= (state.settings.maxStrikes || 3) ? "cheated" : "warning");
+
+      const max = state.settings.maxStrikes || 3;
+      document.getElementById("quizWarnBanner").classList.remove("hidden");
+      document.getElementById("quizWarnText").textContent = `Pelanggaran: ${reason} (${ts})!`;
+      document.getElementById("quizWarnBadge").textContent = `${state.strikes} / ${max}`;
+      const sb = document.getElementById("qStrikeBadge");
+      sb.className = "badge b-red"; sb.textContent = `Strike: ${state.strikes}/${max}`;
+
+      if (state.strikes >= max) { finishQuiz("AUTO-SUBMIT CURANG"); return; }
+
+      document.getElementById("cheatModalMsg").textContent =
+        `Waduh ces, terdeteksi "${reason}" pada jam ${ts}! Peringatan ini LANGSUNG masuk ke Radar 2/O secara real-time. Fokus kerjain sendiri ya!`;
+      document.getElementById("cheatStrikeText").textContent = `${state.strikes} / ${max}`;
+      document.getElementById("cheatModal").classList.remove("hidden");
+    }
+
+    document.addEventListener("visibilitychange", () => { if (document.hidden && state.active) triggerViolation("Pindah Tab"); });
+    window.addEventListener("blur", () => { if (state.active) triggerViolation("Keluar Jendela"); });
+    document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && state.active) triggerViolation("Keluar Fullscreen"); });
+    window.addEventListener("resize", () => {
+      if (state.active && state.initWidth && Math.abs(window.innerWidth - state.initWidth) > 150) {
+        state.initWidth = window.innerWidth; triggerViolation("Split-Screen / Resize Layar");
+      }
+    });
+    function closeCheatModal() {
+      document.getElementById("cheatModal").classList.add("hidden");
+      try { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(()=>{}); } catch (e) {}
+    }
+
+    // =========================================================================
+    // 7. CADET LOGIN, 20 BALANCED QUESTIONS & QUIZ ENGINE
+    // =========================================================================
+    function selectPkg(pkg) {
+      if (state.lockedPkg) return;
+      state.selectedPkg = pkg;
+      document.getElementById("errPkg").classList.add("hidden");
+      ["ALPHA","BRAVO","CHARLIE"].forEach(p => document.getElementById(`pkg-${p}`).classList.toggle("active", p === pkg));
+    }
+    function checkRetakeLock() {
+      try {
+        const lk = JSON.parse(localStorage.getItem(STORE_LOCK));
+        if (lk && lk.name) {
+          document.getElementById("retakeLockBox").classList.remove("hidden");
+          document.getElementById("retakeLockInfo").textContent = `Peserta: ${lk.name} (Paket ${lk.pkg}) — Skor ${lk.score}%.`;
+          return lk;
+        }
+      } catch (e) {}
+      document.getElementById("retakeLockBox").classList.add("hidden");
+      return null;
+    }
+    function openUnlockModal() { document.getElementById("unlockCodeInput").value = ""; document.getElementById("unlockErr").classList.add("hidden"); document.getElementById("unlockModal").classList.remove("hidden"); }
+    function closeUnlockModal() { document.getElementById("unlockModal").classList.add("hidden"); }
+    function submitUnlockCode() {
+      const lk = checkRetakeLock(); if (!lk) { closeUnlockModal(); return; }
+      if (document.getElementById("unlockCodeInput").value.trim().toUpperCase() === computeUnlockCode(lk.name, lk.pkg)) {
+        localStorage.removeItem(STORE_LOCK); checkRetakeLock(); closeUnlockModal();
+        showToast("Kunci dibuka! Silakan mulai ujian ulang.");
+      } else document.getElementById("unlockErr").classList.remove("hidden");
+    }
+
+    function pickBalancedQuestions(pkg, count) {
+      const pool = shuffle(getPool(pkg));
+      const target = Math.min(count, pool.length);
+      const byBab = new Map();
+      pool.forEach(q => { if (!byBab.has(q.bab)) byBab.set(q.bab, []); byBab.get(q.bab).push(q); });
+      const picked = [], used = new Set();
+      shuffle(Array.from(byBab.keys())).forEach(bab => {
+        if (picked.length < target) { const q = byBab.get(bab)[0]; picked.push(q); used.add(q.id); }
+      });
+      for (const q of pool) { if (picked.length >= target) break; if (!used.has(q.id)) { picked.push(q); used.add(q.id); } }
+      return shuffle(picked).map(q => ({ ...q, shuffled: shuffle(q.o), _ansEnc: encB64({ t: q.o[decodeAns(q.k)] }) }));
+    }
+
+    function startQuiz() {
+      if (checkRetakeLock()) { openUnlockModal(); return; }
+      const name = document.getElementById("cadetName").value.trim();
+      let ok = true;
+      if (!name) { document.getElementById("errName").classList.remove("hidden"); ok = false; }
+      else document.getElementById("errName").classList.add("hidden");
+      if (!state.selectedPkg) { document.getElementById("errPkg").classList.remove("hidden"); ok = false; }
+      if (!ok) return;
+
+      state.sessionId = `ASG3-${Date.now()}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;
+      state.cadetName = name; state.pkg = state.selectedPkg;
+      state.questions = pickBalancedQuestions(state.pkg, 20);
+      state.idx = 0; state.answers = []; state.hintsTotal = 0;
+      state.correct = 0; state.wrong = 0; state.strikes = 0; state.logs = [];
+      state.frozen = false; state.startTime = Date.now();
+      state.remainSec = (state.settings.durationMin || 45) * 60;
+      state.active = true; state.initWidth = window.innerWidth;
+
+      try { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(()=>{}); } catch (e) {}
+      enterQuizUI();
+      saveActiveSession();
+      broadcastTelemetry("active");
+    }
+
+    function enterQuizUI() {
+      document.getElementById("qPkgBadge").textContent = `PAKET ${state.pkg}`;
+      document.getElementById("qCadetName").textContent = state.cadetName;
+      document.getElementById("qTotal").textContent = state.questions.length;
+      document.getElementById("qLiveScore").textContent = `Benar: ${state.correct} | Salah: ${state.wrong}`;
+      const max = state.settings.maxStrikes || 3;
+      const sb = document.getElementById("qStrikeBadge");
+      sb.className = state.strikes > 0 ? "badge b-red" : "badge b-slate";
+      sb.textContent = `Strike: ${state.strikes}/${max}`;
+      document.getElementById("quizWarnBanner").classList.toggle("hidden", state.strikes === 0);
+      document.getElementById("hdrTimer").classList.remove("hidden");
+      document.getElementById("btnAdmin").classList.add("hidden");
+      if (state.frozen) document.getElementById("freezeOverlay").classList.remove("hidden");
+
+      const wmText = `${state.cadetName} • ${state.pkg} • ${nowHHMMSS()} • MV. ASIKE GLOBAL`;
+      document.getElementById("watermarkLayer").innerHTML = Array(18).fill(`<span>${esc(wmText)}</span>`).join("");
+
+      clearInterval(state.timerId);
+      document.getElementById("hdrTimer").textContent = fmtTime(state.remainSec);
+      state.timerId = setInterval(() => {
+        if (state.frozen) return;
+        state.remainSec -= 1;
+        document.getElementById("hdrTimer").textContent = fmtTime(state.remainSec);
+        if (state.remainSec % 5 === 0) saveActiveSession();
+        if (state.remainSec <= 0) finishQuiz("WAKTU HABIS");
+      }, 1000);
+
+      // Heartbeat telemetry every 3 seconds
+      clearInterval(state.heartbeatId);
+      state.heartbeatId = setInterval(() => { if (state.active) broadcastTelemetry(); }, 3000);
+      startCadetCommandListener();
+
+      showView("viewQuiz");
+      renderQuestion();
+    }
+
+    function renderNavPills() {
+      document.getElementById("navPills").innerHTML = state.questions.map((_, i) => {
+        const ans = state.answers[i];
+        let cls = "nav-pill";
+        if (i === state.idx) cls += " current";
+        else if (ans) cls += ans.isCorrect ? " ok" : " bad";
+        return `<div class="${cls}">${i + 1}</div>`;
+      }).join("");
+    }
+
+    function renderQuestion() {
+      const q = state.questions[state.idx];
+      state.hintUsedCur = false;
+      document.getElementById("qNum").textContent = state.idx + 1;
+      document.getElementById("qProgress").style.width = `${((state.idx + 1) / state.questions.length) * 100}%`;
+      document.getElementById("qBabBadge").textContent = q.bab;
+      document.getElementById("qText").textContent = q.q;
+      renderNavPills();
+
+      document.getElementById("hintBox").classList.add("hidden");
+      document.getElementById("hintText").textContent = q.h;
+      const bh = document.getElementById("btnHint"); bh.disabled = false; bh.textContent = "💡 Buka Petunjuk (Hint)";
+      document.getElementById("fbBox").classList.add("hidden");
+      document.getElementById("nextWrap").classList.add("hidden");
+
+      const letters = ["A","B","C","D"];
+      const box = document.getElementById("optList"); box.innerHTML = "";
+      q.shuffled.forEach((opt, i) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "opt-btn"; b.dataset.val = opt;
+        b.innerHTML = `<span class="opt-letter">${letters[i]}</span><span style="flex:1;">${esc(opt)}</span>`;
+        b.onclick = () => chooseAnswer(opt, b);
+        box.appendChild(b);
+      });
+    }
+
+    function openHint() {
+      if (state.hintUsedCur) return;
+      state.hintUsedCur = true; state.hintsTotal += 1;
+      document.getElementById("hintBox").classList.remove("hidden");
+      const bh = document.getElementById("btnHint"); bh.disabled = true; bh.textContent = "Petunjuk Dibuka";
+      saveActiveSession(); broadcastTelemetry();
+    }
+
+    function chooseAnswer(chosen, btn) {
+      const q = state.questions[state.idx];
+      const correctText = decB64(q._ansEnc).t;
+      const isOk = chosen === correctText;
+      if (isOk) state.correct += 1; else state.wrong += 1;
+
+      state.answers[state.idx] = {
+        id: q.id, bab: q.bab, q: q.q, chosen, correct: correctText,
+        isCorrect: isOk, hintUsed: state.hintUsedCur, exp: q.e, answeredAt: nowHHMMSS()
+      };
+      document.getElementById("qLiveScore").textContent = `Benar: ${state.correct} | Salah: ${state.wrong}`;
+      document.getElementById("btnHint").disabled = true;
+      renderNavPills();
+
+      document.querySelectorAll(".opt-btn").forEach(b => {
+        b.disabled = true;
+        if (b.dataset.val === correctText) {
+          b.classList.add("is-correct");
+          if (!isOk) b.insertAdjacentHTML("beforeend", `<span class="badge b-green">Benar</span>`);
+        } else if (b === btn && !isOk) b.classList.add("is-wrong");
+        else b.classList.add("is-dim");
+      });
+
+      const fb = document.getElementById("fbBox");
+      fb.className = `feedback-box stack-sm ${isOk ? "ok" : "bad"}`;
+      document.getElementById("fbBadge").className = `badge ${isOk ? "b-green" : "b-red"}`;
+      document.getElementById("fbBadge").textContent = isOk ? "BENAR" : "SALAH";
+      document.getElementById("fbTitle").textContent = isOk ? "Mantap ces, jawaban lo tepat 100%!" : "Masih meleset ces — baca pembahasannya ya!";
+      document.getElementById("fbTitle").style.color = isOk ? "#34d399" : "#f87171";
+      document.getElementById("fbExp").textContent = q.e;
+
+      document.getElementById("btnNext").textContent = state.idx === state.questions.length - 1 ? "Selesai & Lihat Slip Nilai" : "Soal Berikutnya →";
+      document.getElementById("nextWrap").classList.remove("hidden");
+      saveActiveSession();
+      broadcastTelemetry();
+    }
+
+    function nextQuestion() {
+      if (state.idx < state.questions.length - 1) {
+        state.idx += 1; renderQuestion(); broadcastTelemetry();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else finishQuiz("SELESAI");
+    }
+
+    async function finishQuiz(statusLabel) {
+      state.active = false; state.frozen = false;
+      clearInterval(state.timerId); clearInterval(state.heartbeatId); clearInterval(state.cmdPollId);
+      clearActiveSession();
+      document.getElementById("cheatModal").classList.add("hidden");
+      document.getElementById("freezeOverlay").classList.add("hidden");
+      document.getElementById("hdrTimer").classList.add("hidden");
+      document.getElementById("btnAdmin").classList.remove("hidden");
+      try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(()=>{}); } catch (e) {}
+
+      await broadcastTelemetry(statusLabel === "AUTO-SUBMIT CURANG" ? "cheated" : "finished");
+
+      const total = state.questions.length || 20;
+      const durSec = Math.max(1, ((state.settings.durationMin || 45) * 60) - state.remainSec);
+      const score = Math.round((state.correct / total) * 100);
+      const cleanAnswers = state.answers.filter(Boolean);
+
+      const compact = {
+        sid: state.sessionId, n: state.cadetName, p: state.pkg,
+        s: score, c: state.correct, w: state.wrong, h: state.hintsTotal,
+        d: durSec, v: state.strikes, vl: state.logs, st: statusLabel, u: Date.now(),
+        a: cleanAnswers.map(x => [x.id, x.chosen, x.isCorrect ? 1 : 0, x.hintUsed ? 1 : 0])
+      };
+      compact.sig = computeChecksum(compact);
+      state.lastReportB64 = encB64(compact);
+
+      const integrity = statusLabel === "AUTO-SUBMIT CURANG" ? "CURANG" : (state.strikes > 0 ? "PERINGATAN" : "ASLI");
+      const rec = {
+        sessionId: state.sessionId, cadetName: state.cadetName, pkg: state.pkg,
+        score, correct: state.correct, wrong: state.wrong, total,
+        hints: state.hintsTotal, durationSec: durSec, strikes: state.strikes,
+        logs: state.logs, status: statusLabel, integrity, sig: compact.sig,
+        updatedAt: compact.u, answers: cleanAnswers
+      };
+      state.lastReport = rec;
+
+      const idx = state.records.findIndex(r => r.sessionId === rec.sessionId);
+      if (idx >= 0) state.records[idx] = rec; else state.records.unshift(rec);
+      saveRecords();
+      try { localStorage.setItem(STORE_LOCK, JSON.stringify({ name: rec.cadetName, pkg: rec.pkg, score: rec.score })); } catch (e) {}
+      if (state.bc) { try { state.bc.postMessage({ type: "RESULT", rec }); } catch (e) {} }
+
+      // Push final result to Firestore / RTDB
+      let synced = false;
+      if (state.syncMode === "FIRESTORE" && state.fsDb && state.fsUser && state.fsMod) {
+        try {
+          const { doc, setDoc } = state.fsMod;
+          await setDoc(doc(state.fsDb, "artifacts", state.fsAppId, "public", "data", "exam_results", rec.sessionId), rec);
+          synced = true;
+        } catch (e) {}
+      }
+      const fb = (state.settings.fbUrl || "").trim().replace(/\/+$/,"");
+      if (fb) {
+        try {
+          const r = await fetch(`${fb}/asike_v3/exam_results/${encodeURIComponent(rec.sessionId)}.json`, {
+            method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(rec)
+          });
+          if (r.ok) synced = true;
+        } catch (e) {}
+      }
+      renderResultView(rec, synced);
+    }
+
+    function renderResultView(rec, synced) {
+      document.getElementById("resName").textContent = rec.cadetName;
+      document.getElementById("resSub").textContent = `Paket ${rec.pkg} • ${rec.total} Soal • Status: ${rec.status}`;
+      document.getElementById("resScore").textContent = rec.score;
+      document.getElementById("resCW").innerHTML = `<span style="color:var(--green);">${rec.correct}</span> / <span style="color:var(--red);">${rec.wrong}</span>`;
+      document.getElementById("resDur").textContent = fmtTime(rec.durationSec);
+      document.getElementById("resHint").textContent = `${rec.hints}x`;
+      const rv = document.getElementById("resViol"); rv.textContent = `${rec.strikes}x`;
+      rv.style.color = rec.strikes > 0 ? "var(--red)" : "var(--green)";
+      document.getElementById("resSig").textContent = rec.sig.slice(0, 12);
+      document.getElementById("resSyncInfo").textContent = synced
+        ? "✅ Terkirim otomatis ke Live Radar & Rekap Admin Panel 2/O!"
+        : "Tersimpan lokal. Kirim laporan WA ke 2/O sebagai backup.";
+
+      const circ = 427.25;
+      const g = document.getElementById("gaugeCircle");
+      g.style.stroke = rec.score >= 85 ? "#10b981" : rec.score >= 75 ? "#f59e0b" : "#ef4444";
+      setTimeout(() => { g.style.strokeDashoffset = circ - (circ * rec.score) / 100; }, 80);
+
+      const pr = document.getElementById("resPred");
+      if (rec.status === "AUTO-SUBMIT CURANG") { pr.className = "badge b-red"; pr.textContent = "AUTO-SUBMIT CURANG"; }
+      else if (rec.score >= 85) { pr.className = "badge b-green"; pr.textContent = "LULUS ISTIMEWA — SIAP JAGA ANJUNGAN!"; }
+      else if (rec.score >= 75) { pr.className = "badge b-gold"; pr.textContent = "LULUS KKM — TINGKATKAN LAGI CES!"; }
+      else { pr.className = "badge b-red"; pr.textContent = "BELUM LULUS — BACA KITAB SAKTI & ULANG!"; }
+
+      const map = {};
+      rec.answers.forEach(a => { if (!map[a.bab]) map[a.bab] = { ok: 0, tot: 0 }; map[a.bab].tot += 1; if (a.isCorrect) map[a.bab].ok += 1; });
+      document.getElementById("resBabChart").innerHTML = Object.entries(map).map(([bab, s]) => {
+        const pct = Math.round((s.ok / s.tot) * 100);
+        return `<div class="bar-row"><div style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(bab)}</div><div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${pct>=75?'var(--green)':'var(--red)'};"></div></div><div style="text-align:right;font-weight:800;color:${pct>=75?'#34d399':'#f87171'};">${s.ok}/${s.tot}</div></div>`;
+      }).join("");
+
+      document.getElementById("reviewWrap").classList.add("hidden");
+      document.getElementById("reviewList").innerHTML = rec.answers.map((a, i) => `
+        <div class="card stack-sm" style="padding:14px;border-color:${a.isCorrect?'rgba(16,185,129,0.4)':'rgba(239,68,68,0.45)'};">
+          <div class="flex-between"><span class="badge b-cyan">Soal #${i+1} • ${esc(a.bab)}</span><div class="flex-row">${a.hintUsed?'<span class="badge b-gold">Hint</span>':''}<span class="badge ${a.isCorrect?'b-green':'b-red'}">${a.isCorrect?'BENAR':'SALAH'}</span></div></div>
+          <div style="font-size:13.5px;font-weight:700;color:#fff;">${esc(a.q)}</div>
+          <div style="font-size:12px;">
+            <div><span style="color:var(--muted);">Jawaban Lo: </span><strong style="color:${a.isCorrect?'#34d399':'#f87171'};">${esc(a.chosen)}</strong></div>
+            ${!a.isCorrect?`<div><span style="color:var(--muted);">Kunci Benar: </span><strong style="color:#34d399;">${esc(a.correct)}</strong></div>`:''}
+          </div>
+          <div style="padding:9px 11px;border-radius:8px;background:rgba(5,11,22,0.85);font-size:12px;color:#cbd5e1;"><strong style="color:var(--cyan);">Pembahasan:</strong> ${esc(a.exp)}</div>
+        </div>`).join("");
+
+      showView("viewResult");
+    }
+
+    function toggleReview() { const el = document.getElementById("reviewWrap"); el.classList.toggle("hidden"); if (!el.classList.contains("hidden")) el.scrollIntoView({ behavior: "smooth" }); }
+    function baseUrl() { return `${window.location.origin}${window.location.pathname}`; }
+    function sendWaReport() {
+      const r = state.lastReport; if (!r) return;
+      const url = `${baseUrl()}?report=${state.lastReportB64}`;
+      const msg = [`*LAPORAN UJIAN NAVIGASI V3.0 — MV. ASIKE GLOBAL*`,`Nama Cadet: *${r.cadetName}*`,`Paket: *${r.pkg}* (${r.total} Soal)`,`Nilai: *${r.score}%* (${r.correct} Benar / ${r.wrong} Salah)`,`Durasi: ${fmtTime(r.durationSec)} | Hint: ${r.hints}x | Pelanggaran: ${r.strikes}x`,`Status: *${r.status}* | Segel: *${r.sig.slice(0,12)}*`,``,`Link Auto-Import Admin 2/O:`,url].join("\n");
+      copyText(msg, "Laporan disalin & membuka WhatsApp...");
+      window.open(`https://wa.me/${(state.settings.wa || "").replace(/[^0-9]/g,"")}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+    function copyReportCode() { copyText(state.lastReportB64, "Kode Laporan Base64 disalin!"); }
+    function printSlipNilai(recOverride) {
+      const r = recOverride || state.lastReport; if (!r) return;
+      document.getElementById("printTitle").textContent = `SLIP NILAI UJIAN NAVIGASI — ${r.cadetName.toUpperCase()}`;
+      document.getElementById("printDate").textContent = new Date().toLocaleString("id-ID");
+      document.getElementById("printBody").innerHTML = `<table>
+        <tr><th>Nama Cadet</th><td>${esc(r.cadetName)}</td><th>Paket</th><td>${esc(r.pkg)}</td></tr>
+        <tr><th>Nilai Akhir</th><td><strong>${r.score}%</strong> (${r.correct} Benar / ${r.wrong} Salah)</td><th>Durasi / Hint</th><td>${fmtTime(r.durationSec||0)} / ${r.hints||0}x</td></tr>
+        <tr><th>Pelanggaran</th><td>${r.strikes||0}x (${esc(r.status||"SELESAI")})</td><th>Segel Checksum</th><td>${esc((r.sig||"").slice(0,12))} (${esc(r.integrity||"ASLI")})</td></tr>
+      </table>`;
+      window.print();
+    }
+
+    // =========================================================================
+    // 8. ADMIN PANEL 2/O: LIVE RADAR, REMOTE CONTROLS, SIMULASI, REKAP, BANK
+    // =========================================================================
+    function openPinModal() {
+      document.getElementById("pinInput").value = ""; document.getElementById("pinErr").classList.add("hidden");
+      document.getElementById("pinModal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("pinInput").focus(), 60);
+    }
+    function closePinModal() { document.getElementById("pinModal").classList.add("hidden"); }
+    async function verifyAdminPin() {
+      const inp = document.getElementById("pinInput").value.trim();
+      let stored = DEFAULT_PIN_OBJ;
+      try { const s = JSON.parse(localStorage.getItem(STORE_PIN)); if (s && s.hash) stored = s; } catch (e) {}
+      const hashed = await hashPin(inp, stored.alg);
+      if (hashed.hash === stored.hash) { closePinModal(); openAdmin(); }
+      else document.getElementById("pinErr").classList.remove("hidden");
+    }
+    document.getElementById("pinInput").addEventListener("keydown", e => { if (e.key === "Enter") verifyAdminPin(); });
+
+    async function openAdmin() {
+      state.adminOpen = true;
+      showView("viewAdmin");
+      loadSettingsToUI();
+      renderCadetLinks();
+      renderBankList();
+      renderTicker();
+      switchAdmTab("RAD");
+      await refreshAdmin(true);
+    }
+    function exitAdmin() {
+      state.adminOpen = false;
+      stopLiveSimulation();
+      showView("viewLogin");
+      checkRetakeLock();
+    }
+    function switchAdmTab(t) {
+      ["RAD","MON","LNK","BNK"].forEach(k => {
+        document.getElementById(`at-${k}`).classList.toggle("active", k === t);
+        document.getElementById(`ap-${k}`).classList.toggle("hidden", k !== t);
+      });
+    }
+
+    async function refreshAdmin(silent) {
+      // Pull RTDB exam_results & live_sessions if configured
+      const fb = (state.settings.fbUrl || "").trim().replace(/\/+$/,"");
+      if (fb) {
+        try {
+          const [rLive, rRes] = await Promise.all([
+            fetch(`${fb}/asike_v3/live_sessions.json`),
+            fetch(`${fb}/asike_v3/exam_results.json`)
+          ]);
+          if (rLive.ok) { const d = await rLive.json(); if (d && typeof d === "object") Object.values(d).forEach(s => { if (s && s.sessionId) state.liveSessions[s.sessionId] = s; }); }
+          if (rRes.ok) {
+            const d = await rRes.json();
+            if (d && typeof d === "object") {
+              const map = new Map(state.records.map(x => [x.sessionId, x]));
+              Object.values(d).forEach(x => { if (x && x.sessionId) map.set(x.sessionId, x); });
+              state.records = Array.from(map.values()).sort((a,b) => (b.updatedAt||0)-(a.updatedAt||0));
+              saveRecords();
+            }
+          }
+        } catch (e) {}
+      }
+      renderRadarCards();
+      renderAdmTable();
+      renderAdmBabStats();
+      updateSyncStatusUI();
+      if (!silent) showToast("Radar & Rekap diperbarui!");
+    }
+
+    // Render Live Radar Cards (Tab 1)
+    function renderRadarCards() {
+      const grid = document.getElementById("radarCardsGrid");
+      const list = Object.values(state.liveSessions).sort((a,b) => (b.lastHeartbeat||0) - (a.lastHeartbeat||0));
+      const now = Date.now();
+      const online = list.filter(s => s.status !== "finished" && s.status !== "cheated" && (now - (s.lastHeartbeat||0)) <= 12000).length;
+      document.getElementById("radarOnlineCount").textContent = `${online} Cadet Online Sekarang`;
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;padding:30px;color:var(--muted);">
+          <div style="font-size:32px;margin-bottom:8px;">📡</div>
+          <strong style="color:#fff;display:block;margin-bottom:4px;">Belum Ada Cadet Terdeteksi di Radar</strong>
+          <p style="font-size:12.5px;">Bagikan link dari Tab 3 ke cadet, atau klik tombol <strong>"⚡ Simulasi 3 Cadet Live"</strong> di atas untuk langsung melihat monitoring real-time!</p>
+        </div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(s => {
+        const isOffline = s.status !== "finished" && s.status !== "cheated" && (now - (s.lastHeartbeat||0)) > 12000;
+        let stBadge = `<span class="badge b-green"><span class="dot-live"></span> MENGERJAKAN</span>`;
+        if (isOffline) stBadge = `<span class="badge b-slate">OFFLINE (&gt;12d)</span>`;
+        else if (s.status === "warning") stBadge = `<span class="badge b-gold"><span class="dot-live dot-warn"></span> WARNING</span>`;
+        else if (s.status === "cheated") stBadge = `<span class="badge b-red"><span class="dot-live dot-red"></span> CURANG / TERKUNCI</span>`;
+        else if (s.status === "frozen") stBadge = `<span class="badge b-cyan"><span class="dot-live dot-cyan"></span> DIBEKUKAN</span>`;
+        else if (s.status === "finished") stBadge = `<span class="badge b-blue">SELESAI</span>`;
+
+        const pct = Math.round(((s.answered || 0) / (s.total || 20)) * 100);
+        const cells = (s.questionMatrix || []).map(m => `<div class="mini-cell ${m.status}" title="Soal #${m.num} (${esc(m.bab)}): ${m.status}">${m.num}</div>`).join("");
+        const isFrozen = s.status === "frozen";
+        const isDone = s.status === "finished" || s.status === "cheated";
+
+        return `<div class="card stack-sm" style="padding:15px;border-color:${s.status==='cheated'||s.status==='warning'?'rgba(239,68,68,0.55)':isFrozen?'var(--cyan)':'var(--border)'};">
+          <div class="flex-between">
+            <div>
+              <div class="flex-row"><span class="badge b-cyan">${esc(s.pkg)}</span>${s.isSim?'<span class="badge b-slate">SIM</span>':''}</div>
+              <div style="font-size:15.5px;font-weight:900;color:#fff;margin-top:4px;">${esc(s.cadetName)}</div>
+            </div>
+            ${stBadge}
+          </div>
+
+          <div style="font-size:11.5px;color:#cbd5e1;">
+            Sedang di <strong style="color:var(--cyan);">Soal #${(s.currentIdx||0)+1}/${s.total||20}</strong> (${esc(s.currentBab||"-")})
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
+
+          <div class="flex-between" style="font-size:11.5px;font-weight:800;">
+            <span>Benar: <span style="color:var(--green);">${s.correct||0}</span> | Salah: <span style="color:var(--red);">${s.wrong||0}</span> | Hint: <span style="color:var(--gold);">${s.hints||0}</span></span>
+            <span style="color:${(s.strikes||0)>0?'var(--red)':'var(--muted)'};">Strike: ${s.strikes||0}/${s.maxStrikes||3}</span>
+          </div>
+
+          <div class="mini-grid-20">${cells}</div>
+
+          <div class="grid-2" style="gap:6px;padding-top:6px;border-top:1px solid var(--border);">
+            <button type="button" class="btn btn-sm btn-cyan" onclick="openLiveInspector('${esc(s.sessionId)}')">👁️ Intip Live</button>
+            <button type="button" class="btn btn-sm btn-gold" ${isDone?'disabled':''} onclick="openSendWarnModal('${esc(s.sessionId)}')">📢 Tegur Live</button>
+            <button type="button" class="btn btn-sm btn-ghost" ${isDone?'disabled':''} onclick="sendRemoteCommand('${esc(s.sessionId)}','${isFrozen?'unfreeze':'freeze'}')">${isFrozen?'▶️ Lanjut':'❄️ Bekukan'}</button>
+            <button type="button" class="btn btn-sm btn-red" ${isDone?'disabled':''} onclick="askForceSubmit('${esc(s.sessionId)}')">⛔ Paksa Submit</button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    // Refresh offline status badges every 4s
+    setInterval(() => { if (state.adminOpen) renderRadarCards(); }, 4000);
+
+    // Simulasi 3 Cadet Live (Demo Real-Time)
+    function toggleLiveSimulation() {
+      if (state.simRunning) { stopLiveSimulation(); showToast("Simulasi 3 Cadet Live dihentikan."); return; }
+      state.simRunning = true;
+      document.getElementById("btnSimLive").textContent = "⏹️ Hentikan Simulasi";
+      const defs = [
+        { sid: "SIM-ALPHA", name: "Cadet 1 (Andi)", pkg: "ALPHA" },
+        { sid: "SIM-BRAVO", name: "Cadet 2 (Budi)", pkg: "BRAVO" },
+        { sid: "SIM-CHARLIE", name: "Cadet 3 (Candra)", pkg: "CHARLIE" }
+      ];
+      defs.forEach(d => {
+        const qs = pickBalancedQuestions(d.pkg, 20);
+        const matrix = qs.map((q, i) => ({ num: i+1, id: q.id, bab: q.bab, status: i===0?"current":"pending", chosen: "", correct: q.o[decodeAns(q.k)], hintUsed: false, answeredAt: "" }));
+        state.liveSessions[d.sid] = {
+          sessionId: d.sid, cadetName: d.name, pkg: d.pkg, status: "active", isSim: true,
+          currentIdx: 0, currentBab: qs[0].bab, currentQuestionText: qs[0].q,
+          total: 20, answered: 0, correct: 0, wrong: 0, remaining: 20, hints: 0, score: 0,
+          elapsedSec: 0, remainSec: 2700, strikes: 0, maxStrikes: 3, logs: [],
+          questionMatrix: matrix, _qs: qs, lastHeartbeat: Date.now()
+        };
+      });
+      pushTicker("⚡ Simulasi 3 Cadet Live (ALPHA, BRAVO, CHARLIE) dimulai!", "info");
+      renderRadarCards();
+
+      state.simTimerId = setInterval(() => {
+        defs.forEach(d => {
+          const s = state.liveSessions[d.sid];
+          if (!s || s.status === "finished" || s.status === "cheated" || s.status === "frozen") return;
+          s.lastHeartbeat = Date.now();
+          s.elapsedSec += 3; s.remainSec = Math.max(0, s.remainSec - 3);
+          if (Math.random() < 0.12 && s.strikes < 2) {
+            s.strikes += 1; s.status = "warning";
+            const lg = `${nowHHMMSS()} — Pindah Tab (Simulasi)`;
+            s.logs.push(lg);
+            pushTicker(`⚠️ ${s.cadetName} (${s.pkg}) KELUAR TAB! Strike ${s.strikes}/3`, "warn");
+            if (document.getElementById("radarAlarmToggle")?.checked) playBeep(960, 220);
+          } else if (Math.random() < 0.65 && s.answered < 20) {
+            const i = s.currentIdx;
+            const q = s._qs[i];
+            const isOk = Math.random() < 0.78;
+            const cor = q.o[decodeAns(q.k)];
+            const chosen = isOk ? cor : q.o.find(x => x !== cor);
+            const hUsed = Math.random() < 0.2;
+            s.questionMatrix[i] = { num: i+1, id: q.id, bab: q.bab, status: isOk?"correct":"wrong", chosen, correct: cor, hintUsed: hUsed, answeredAt: nowHHMMSS() };
+            s.answered += 1; s.remaining = 20 - s.answered;
+            if (isOk) s.correct += 1; else s.wrong += 1;
+            if (hUsed) s.hints += 1;
+            s.score = Math.round((s.correct / 20) * 100);
+            pushTicker(`${isOk?"✅":"❌"} ${s.cadetName} (${s.pkg}) menjawab Soal #${i+1} ${isOk?"BENAR":"SALAH"}`, isOk?"ok":"warn");
+            if (s.answered >= 20) { s.status = "finished"; pushTicker(`🏁 ${s.cadetName} (${s.pkg}) SELESAI — Nilai ${s.score}%`, "ok"); }
+            else {
+              s.currentIdx = i + 1; s.currentBab = s._qs[i+1].bab; s.currentQuestionText = s._qs[i+1].q;
+              s.questionMatrix[i+1].status = "current";
+            }
+          }
+        });
+        renderRadarCards();
+        if (state.inspSessionId && state.liveSessions[state.inspSessionId]) refreshLiveInspector(state.liveSessions[state.inspSessionId]);
+      }, 2600);
+    }
+    function stopLiveSimulation() {
+      state.simRunning = false; clearInterval(state.simTimerId);
+      const b = document.getElementById("btnSimLive"); if (b) b.textContent = "⚡ Simulasi 3 Cadet Live";
+    }
+
+    // Remote Warn & Force Submit Modals
+    function openSendWarnModal(sid) {
+      const s = state.liveSessions[sid]; if (!s) return;
+      state.warnTargetSid = sid;
+      document.getElementById("sendWarnTarget").textContent = `Target: ${s.cadetName} (Paket ${s.pkg})`;
+      document.getElementById("sendWarnInput").value = "";
+      document.getElementById("sendWarnModal").classList.remove("hidden");
+    }
+    function closeSendWarnModal() { document.getElementById("sendWarnModal").classList.add("hidden"); }
+    function setWarnPreset(txt) { document.getElementById("sendWarnInput").value = txt; }
+    function confirmSendWarn() {
+      const msg = document.getElementById("sendWarnInput").value.trim();
+      if (!msg) { showToast("Isi pesan teguran dulu!"); return; }
+      sendRemoteCommand(state.warnTargetSid, "warn", msg);
+      closeSendWarnModal();
+    }
+    function askForceSubmit(sid) {
+      const s = state.liveSessions[sid]; if (!s) return;
+      openConfirmModal("Paksa Submit Ujian?", `Hentikan ujian ${s.cadetName} (Paket ${s.pkg}) sekarang dan langsung kunci nilainya?`, () => sendRemoteCommand(sid, "force_submit"));
+    }
+
+    // Inspector Modal (Intip Live & Bedah 20 Soal)
+    function openLiveInspector(sid) {
+      const s = state.liveSessions[sid]; if (!s) return;
+      state.inspSessionId = sid; state.inspRec = null; state.inspFilter = "ALL";
+      refreshLiveInspector(s);
+      document.getElementById("inspectModal").classList.remove("hidden");
+    }
+    function refreshLiveInspector(s) {
+      document.getElementById("inspPkg").textContent = `PAKET ${s.pkg}`;
+      const ib = document.getElementById("inspIntegrity");
+      ib.className = `badge ${s.status==='cheated'?'b-red':s.status==='warning'?'b-gold':'b-green'}`;
+      ib.textContent = `LIVE: ${(s.status||"active").toUpperCase()}`;
+      document.getElementById("inspName").textContent = s.cadetName;
+      document.getElementById("inspMeta").textContent = `Skor Sementara: ${s.score}% (${s.correct} Benar, ${s.wrong} Salah) • Hint: ${s.hints}x • Strike: ${s.strikes}/${s.maxStrikes||3}`;
+      document.getElementById("inspCurrentBox").classList.remove("hidden");
+      document.getElementById("inspCurrentText").textContent = `Soal #${(s.currentIdx||0)+1} (${s.currentBab}): ${s.currentQuestionText}`;
+      const lg = document.getElementById("inspLogs");
+      if (s.logs && s.logs.length) { lg.classList.remove("hidden"); lg.innerHTML = `<strong>Log Pelanggaran:</strong> ${esc(s.logs.join(" • "))}`; }
+      else lg.classList.add("hidden");
+      renderInspectList((s.questionMatrix || []).map(m => ({ id: m.id, bab: m.bab, q: `Soal #${m.num} (${m.bab})`, chosen: m.chosen || "(Belum dijawab)", correct: m.correct || "-", isCorrect: m.status === "correct", status: m.status, hintUsed: m.hintUsed })));
+    }
+
+    function openRecordInspector(sid) {
+      const r = state.records.find(x => x.sessionId === sid); if (!r) return;
+      state.inspSessionId = null; state.inspRec = r; state.inspFilter = "ALL";
+      document.getElementById("inspPkg").textContent = `PAKET ${r.pkg}`;
+      const ib = document.getElementById("inspIntegrity");
+      ib.className = `badge ${r.integrity==='ASLI'?'b-green':r.integrity==='PERINGATAN'?'b-gold':'b-red'}`;
+      ib.textContent = r.integrity || "ASLI";
+      document.getElementById("inspName").textContent = r.cadetName;
+      document.getElementById("inspMeta").textContent = `Skor: ${r.score}% (${r.correct} Benar, ${r.wrong} Salah) • Durasi: ${fmtTime(r.durationSec||0)} • Hint: ${r.hints||0}x • Pelanggaran: ${r.strikes||0}x`;
+      document.getElementById("inspCurrentBox").classList.add("hidden");
+      const lg = document.getElementById("inspLogs");
+      if (r.logs && r.logs.length) { lg.classList.remove("hidden"); lg.innerHTML = `<strong>Log Pelanggaran:</strong> ${esc(r.logs.join(" • "))}`; }
+      else lg.classList.add("hidden");
+      renderInspectList(r.answers || []);
+      document.getElementById("inspectModal").classList.remove("hidden");
+    }
+
+    function setInspFilter(f) {
+      state.inspFilter = f;
+      ["ALL","WRONG","RIGHT"].forEach(k => document.getElementById(`if-${k}`).classList.toggle("active", k === f));
+      if (state.inspSessionId && state.liveSessions[state.inspSessionId]) refreshLiveInspector(state.liveSessions[state.inspSessionId]);
+      else if (state.inspRec) renderInspectList(state.inspRec.answers || []);
+    }
+    function renderInspectList(all) {
+      const f = state.inspFilter;
+      const list = all.filter(a => f === "WRONG" ? (a.status === "wrong" || (!a.status && !a.isCorrect)) : f === "RIGHT" ? a.isCorrect : true);
+      document.getElementById("inspCount").textContent = `Menampilkan ${list.length} dari ${all.length} soal`;
+      document.getElementById("inspList").innerHTML = list.map(a => {
+        const st = a.status || (a.isCorrect ? "correct" : "wrong");
+        const bc = st === "correct" ? "rgba(16,185,129,0.4)" : st === "wrong" ? "rgba(239,68,68,0.45)" : "var(--border)";
+        const bg = st === "correct" ? "b-green" : st === "wrong" ? "b-red" : st === "current" ? "b-cyan" : "b-slate";
+        return `<div style="padding:11px;border-radius:10px;background:rgba(5,11,22,0.88);border:1px solid ${bc};">
+          <div class="flex-between" style="margin-bottom:4px;">
+            <span class="badge b-cyan">${esc(a.id)} • ${esc(a.bab)}</span>
+            <div class="flex-row">${a.hintUsed?'<span class="badge b-gold">Hint</span>':''}<span class="badge ${bg}">${st.toUpperCase()}</span></div>
+          </div>
+          <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:4px;">${esc(a.q)}</div>
+          <div style="font-size:12px;">
+            <div><span style="color:var(--muted);">Dipilih Cadet: </span><strong style="color:${st==='correct'?'#34d399':st==='wrong'?'#f87171':'var(--muted)'};">${esc(a.chosen)}</strong></div>
+            ${st==='wrong'?`<div><span style="color:var(--muted);">Kunci Benar: </span><strong style="color:#34d399;">${esc(a.correct)}</strong></div>`:''}
+          </div>
+        </div>`;
+      }).join("") || `<p style="text-align:center;color:var(--muted);padding:16px;">Tidak ada soal pada filter ini.</p>`;
+    }
+    function closeInspectModal() { state.inspSessionId = null; state.inspRec = null; document.getElementById("inspectModal").classList.add("hidden"); }
+
+    // Generic Confirm Modal
+    function openConfirmModal(title, text, cb) {
+      state.confirmCb = cb;
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmText").textContent = text;
+      document.getElementById("confirmModal").classList.remove("hidden");
+    }
+    function closeConfirmModal() { state.confirmCb = null; document.getElementById("confirmModal").classList.add("hidden"); }
+    function runConfirmAction() { const fn = state.confirmCb; closeConfirmModal(); if (fn) fn(); }
+
+    // Tab 2: Rekap Table & Analytics
+    function renderAdmTable() {
+      const fPkg = document.getElementById("fPkg").value;
+      const q = document.getElementById("fSearch").value.trim().toLowerCase();
+      const all = state.records;
+      document.getElementById("kTotal").textContent = all.length;
+      document.getElementById("kAvg").textContent = all.length ? `${Math.round(all.reduce((s,r)=>s+(r.score||0),0)/all.length)}%` : "0%";
+      const passCount = all.filter(r => r.score >= 75 && r.integrity !== "MANIPULASI TERDETEKSI").length;
+      document.getElementById("kPass").textContent = all.length ? `${Math.round((passCount/all.length)*100)}%` : "0%";
+      document.getElementById("kWarn").textContent = all.reduce((s,r) => s + (r.strikes || 0), 0);
+
+      const list = all.filter(r => (fPkg === "ALL" || r.pkg === fPkg) && (!q || (r.cadetName||"").toLowerCase().includes(q)));
+      const tb = document.getElementById("admTbody");
+      if (!list.length) {
+        tb.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px;">Belum ada hasil ujian selesai.</td></tr>`;
+        return;
+      }
+      tb.innerHTML = list.map(r => {
+        const ver = r.integrity === "MANIPULASI TERDETEKSI" ? `<span class="badge b-red">🚨 MANIPULASI</span>`
+          : r.integrity === "CURANG" ? `<span class="badge b-red">CURANG</span>`
+          : r.integrity === "PERINGATAN" ? `<span class="badge b-gold">⚠️ PERINGATAN</span>`
+          : `<span class="badge b-green">✅ ASLI</span>`;
+        return `<tr>
+          <td><strong style="color:#fff;">${esc(r.cadetName)}</strong><div style="font-size:10.5px;color:var(--dim);">${esc((r.sig||"").slice(0,10))}</div></td>
+          <td><span class="badge b-cyan">${esc(r.pkg)}</span></td>
+          <td><strong style="font-size:14.5px;color:${r.score>=75?'#34d399':'#f87171'};">${r.score}%</strong></td>
+          <td><span class="badge b-green">${r.correct}</span> <span class="badge b-red">${r.wrong}</span></td>
+          <td style="font-family:ui-monospace,monospace;">${fmtTime(r.durationSec||0)}</td>
+          <td>${r.hints||0}x</td>
+          <td><span class="badge ${(r.strikes||0)>0?'b-red':'b-slate'}">${r.strikes||0}x</span></td>
+          <td>${ver}</td>
+          <td><div class="flex-row">
+            <button type="button" class="btn btn-sm btn-cyan" onclick="openRecordInspector('${esc(r.sessionId)}')">Bedah</button>
+            <button type="button" class="btn btn-sm btn-ghost" onclick="printSlipBySid('${esc(r.sessionId)}')">Slip</button>
+            <button type="button" class="btn btn-sm btn-ghost" style="color:#f87171;" onclick="askDeleteRec('${esc(r.sessionId)}')">✕</button>
+          </div></td>
+        </tr>`;
+      }).join("");
+    }
+    function printSlipBySid(sid) { const r = state.records.find(x => x.sessionId === sid); if (r) printSlipNilai(r); }
+    function askDeleteRec(sid) {
+      const r = state.records.find(x => x.sessionId === sid); if (!r) return;
+      openConfirmModal("Hapus Data Nilai?", `Hapus hasil ujian ${r.cadetName} (Paket ${r.pkg})?`, () => {
+        state.records = state.records.filter(x => x.sessionId !== sid);
+        saveRecords(); renderAdmTable(); renderAdmBabStats(); showToast("Data dihapus.");
+      });
+    }
+    function renderAdmBabStats() {
+      const stats = {};
+      state.records.forEach(r => (r.answers||[]).forEach(a => {
+        if (!stats[a.bab]) stats[a.bab] = { w: 0, t: 0 };
+        stats[a.bab].t += 1; if (!a.isCorrect) stats[a.bab].w += 1;
+      }));
+      const arr = Object.entries(stats).map(([bab, s]) => ({ bab, w: s.w, t: s.t, pct: Math.round((s.w/s.t)*100) })).sort((a,b) => b.w - a.w);
+      document.getElementById("admBabStats").innerHTML = arr.length ? arr.map(e => `
+        <div class="bar-row"><div style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(e.bab)}</div><div class="bar-track"><div class="bar-fill" style="width:${e.pct}%;background:linear-gradient(90deg,var(--gold),var(--red));"></div></div><div style="text-align:right;font-weight:800;color:${e.w>0?'#f87171':'#34d399'};">${e.w}/${e.t} salah</div></div>`).join("") : `<p style="font-size:12px;color:var(--muted);">Belum ada data jawaban untuk dianalisis.</p>`;
+    }
+
+    // Tab 3: Firebase Setup & Auto-Inject Cadet Links
+    async function saveAndTestFirebase() {
+      const fb = document.getElementById("cfgFb").value.trim().replace(/\/+$/,"");
+      state.settings.fbUrl = fb;
+      try { localStorage.setItem(STORE_SETTINGS, JSON.stringify(state.settings)); } catch (e) {}
+      renderCadetLinks();
+      if (!fb) { state.syncMode = "LOCAL"; updateSyncStatusUI(); showToast("URL Firebase dikosongkan (Mode Lokal)."); return; }
+      try {
+        const res = await fetch(`${fb}/asike_v3/ping.json`, { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ ts: Date.now() }) });
+        if (res.ok) {
+          state.syncMode = "RTDB"; updateSyncStatusUI(); startRtdbAdminListener();
+          await refreshAdmin(true);
+          showToast("✅ Koneksi Firebase RTDB BERHASIL! Live Radar aktif.");
+        } else showToast(`Gagal terhubung (HTTP ${res.status}). Pastikan Rules Firebase Test Mode.`);
+      } catch (e) { showToast("Gagal terhubung ke URL Firebase."); }
+    }
+
+    function renderCadetLinks() {
+      const extra = [];
+      if (state.settings.fbUrl) extra.push(`sync=${encodeURIComponent(encB64({ fb: state.settings.fbUrl }))}`);
+      if (state.settings.wa) extra.push(`wa=${encodeURIComponent(state.settings.wa)}`);
+      const suffix = extra.length ? `&${extra.join("&")}` : "";
+      const pkgs = [
+        { p: "ALPHA", l: "Cadet 1 — Paket ALPHA", b: "b-cyan" },
+        { p: "BRAVO", l: "Cadet 2 — Paket BRAVO", b: "b-gold" },
+        { p: "CHARLIE", l: "Cadet 3 — Paket CHARLIE", b: "b-green" }
+      ];
+      document.getElementById("cadetLinksBox").innerHTML = pkgs.map(x => {
+        const u = `${baseUrl()}?paket=${x.p}${suffix}`;
+        return `<div class="flex-between" style="padding:11px 13px;border-radius:11px;background:rgba(5,11,22,0.85);border:1px solid var(--border);">
+          <div style="flex:1;min-width:0;">
+            <span class="badge ${x.b}" style="margin-bottom:4px;">${x.l}</span>
+            <div style="font-family:ui-monospace,monospace;font-size:11.5px;color:#cbd5e1;word-break:break-all;">${esc(u)}</div>
+          </div>
+          <div class="flex-row">
+            <button type="button" class="btn btn-sm btn-ghost" onclick="copyText('${esc(u)}','Link ${x.p} disalin!')">Salin Link</button>
+            <button type="button" class="btn btn-sm btn-green" onclick="window.open('https://wa.me/?text='+encodeURIComponent('Halo ces, ini link Ujian Navigasi V3.0 MV. Asike Global khusus lo (Paket ${x.p}):\\n${u}'),'_blank')">Kirim WA</button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    // Import WA Report
+    async function processImportRaw(raw) {
+      let code = (raw || "").trim();
+      const m = code.match(/[?&]report=([A-Za-z0-9\-_]+)/);
+      if (m) code = m[1];
+      try {
+        const c = decB64(code); if (!c || !c.n || !c.p) return null;
+        const tampered = !c.sig || c.sig !== computeChecksum(c);
+        const qMap = getAllQuestionsMap();
+        const answers = (c.a || []).map(([id, chosen, ok, h]) => {
+          const q = qMap.get(id);
+          return { id, bab: q?q.bab:"Navigasi", q: q?q.q:id, chosen, correct: q?q.o[decodeAns(q.k)]:"-", isCorrect: !!ok, hintUsed: !!h, exp: q?q.e:"" };
+        });
+        const integrity = tampered ? "MANIPULASI TERDETEKSI" : (c.st === "AUTO-SUBMIT CURANG" ? "CURANG" : ((c.v||0)>0 ? "PERINGATAN" : "ASLI"));
+        const rec = {
+          sessionId: c.sid || `IMP-${Date.now()}`, cadetName: c.n, pkg: c.p,
+          score: c.s||0, correct: c.c||0, wrong: c.w||0, total: answers.length||20,
+          hints: c.h||0, durationSec: c.d||0, strikes: c.v||0, logs: c.vl||[],
+          status: c.st||"SELESAI", integrity, sig: c.sig||"INVALID", updatedAt: c.u||Date.now(), answers
+        };
+        const idx = state.records.findIndex(r => r.sessionId === rec.sessionId);
+        if (idx >= 0) state.records[idx] = rec; else state.records.unshift(rec);
+        saveRecords();
+        return rec;
+      } catch (e) { return null; }
+    }
+    async function importFromTextarea() {
+      const rec = await processImportRaw(document.getElementById("importBox").value);
+      if (rec) {
+        document.getElementById("importBox").value = "";
+        renderAdmTable(); renderAdmBabStats();
+        showToast(rec.integrity === "MANIPULASI TERDETEKSI" ? `🚨 AWAS: Laporan ${rec.cadetName} DIMANIPULASI!` : `✅ Laporan ${rec.cadetName} (${rec.score}%) di-import!`);
+      } else showToast("Kode laporan tidak valid!");
+    }
+
+    // Tab 4: Bank Soal & Security Settings
+    function loadSettingsToUI() {
+      document.getElementById("cfgWa").value = state.settings.wa || "";
+      document.getElementById("cfgDur").value = state.settings.durationMin || 45;
+      document.getElementById("cfgMaxStrike").value = state.settings.maxStrikes || 3;
+      document.getElementById("cfgFb").value = state.settings.fbUrl || "";
+      document.getElementById("loginMaxStrike").textContent = `${state.settings.maxStrikes || 3}x`;
+    }
+    function saveSecuritySettings() {
+      state.settings.wa = document.getElementById("cfgWa").value.trim().replace(/[^0-9]/g,"");
+      state.settings.durationMin = Math.max(5, parseInt(document.getElementById("cfgDur").value, 10) || 45);
+      state.settings.maxStrikes = Math.max(1, parseInt(document.getElementById("cfgMaxStrike").value, 10) || 3);
+      try { localStorage.setItem(STORE_SETTINGS, JSON.stringify(state.settings)); } catch (e) {}
+      loadSettingsToUI(); renderCadetLinks();
+      showToast("Pengaturan keamanan tersimpan!");
+    }
+    async function changeAdminPin() {
+      const oldP = document.getElementById("oldPin").value.trim();
+      const newP = document.getElementById("newPin").value.trim();
+      if (newP.length < 4) { showToast("PIN baru minimal 4 digit!"); return; }
+      let stored = DEFAULT_PIN_OBJ;
+      try { const s = JSON.parse(localStorage.getItem(STORE_PIN)); if (s && s.hash) stored = s; } catch (e) {}
+      const chk = await hashPin(oldP, stored.alg);
+      if (chk.hash !== stored.hash) { showToast("PIN lama tidak cocok!"); return; }
+      const next = await hashPin(newP);
+      localStorage.setItem(STORE_PIN, JSON.stringify(next));
+      document.getElementById("oldPin").value = ""; document.getElementById("newPin").value = "";
+      showToast("PIN Admin berhasil diperbarui (SHA-256)!");
+    }
+    function generateUnlockForCadet() {
+      const n = document.getElementById("genUnlockName").value.trim();
+      if (!n) { showToast("Isi nama cadet dulu!"); return; }
+      document.getElementById("genUnlockCode").textContent = computeUnlockCode(n, document.getElementById("genUnlockPkg").value);
+      document.getElementById("genUnlockOut").classList.remove("hidden");
+    }
+
+    function renderBankList() {
+      const fp = document.getElementById("bFilterPkg").value;
+      const fs = document.getElementById("bSearch").value.trim().toLowerCase();
+      const all = [];
+      ["ALPHA","BRAVO","CHARLIE"].forEach(p => { if (fp === "ALL" || fp === p) getPool(p).forEach(q => all.push({ ...q, pkg: p })); });
+      const list = all.filter(q => !fs || q.q.toLowerCase().includes(fs) || q.bab.toLowerCase().includes(fs));
+      document.getElementById("bankCountBadge").textContent = `${list.length} / ${all.length} Soal`;
+      document.getElementById("bankList").innerHTML = list.map((q, i) => `
+        <div class="card stack-sm" style="padding:13px;">
+          <div class="flex-between"><span class="badge b-cyan">${q.pkg} • ${esc(q.id)} • ${esc(q.bab)}</span><span style="font-size:11px;color:var(--dim);">#${i+1}</span></div>
+          <div style="font-size:13.5px;font-weight:700;color:#fff;">${esc(q.q)}</div>
+          <div style="padding:7px 10px;border-radius:7px;background:var(--green-soft);border:1px solid rgba(16,185,129,0.35);font-size:12px;color:#a7f3d0;"><strong>Kunci:</strong> ${esc(q.o[decodeAns(q.k)])}</div>
+          <div style="font-size:12px;color:#cbd5e1;"><strong>Pembahasan:</strong> ${esc(q.e)}</div>
+        </div>`).join("");
+    }
+    function addCustomQuestion() {
+      const pkg = document.getElementById("cqPkg").value;
+      const bab = document.getElementById("cqBab").value.trim() || "Bab Custom";
+      const q = document.getElementById("cqQ").value.trim();
+      const o = [0,1,2,3].map(i => document.getElementById(`cqO${i}`).value.trim());
+      const ans = parseInt(document.getElementById("cqAns").value, 10);
+      const h = document.getElementById("cqHint").value.trim() || "Cek kembali Kitab Sakti Anjungan.";
+      const e = document.getElementById("cqExp").value.trim() || "Sesuai kunci jawaban 2/O.";
+      if (!q || o.some(x => !x)) { showToast("Lengkapi pertanyaan dan 4 opsi A–D!"); return; }
+      const id = `${pkg[0]}C${Date.now().toString().slice(-4)}`;
+      state.customBank[pkg].push({ id, bab, q, o, k: encodeAns(ans), h, e });
+      try { localStorage.setItem(STORE_CUSTOM_Q, JSON.stringify(state.customBank)); } catch (err) {}
+      ["cqBab","cqQ","cqO0","cqO1","cqO2","cqO3","cqHint","cqExp"].forEach(x => document.getElementById(x).value = "");
+      renderBankList(); showToast(`Soal baru (${id}) ditambahkan!`);
+    }
+    function exportCustomBank() {
+      const blob = new Blob([JSON.stringify(state.customBank, null, 2)], { type: "application/json" });
+      const u = URL.createObjectURL(blob); const a = document.createElement("a");
+      a.href = u; a.download = "bank_soal_custom_asike_v3.json"; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(u);
+      showToast("Bank soal custom diekspor!");
+    }
+    function importCustomBank(ev) {
+      const f = ev.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const j = JSON.parse(r.result);
+          if (j && j.ALPHA && j.BRAVO && j.CHARLIE) { state.customBank = j; localStorage.setItem(STORE_CUSTOM_Q, JSON.stringify(j)); renderBankList(); showToast("Bank soal custom di-import!"); }
+          else showToast("Format JSON tidak sesuai!");
+        } catch (e) { showToast("Gagal membaca JSON."); }
+      };
+      r.readAsText(f);
+    }
+
+    function exportCSV() {
+      const rows = [["Nama Cadet","Paket","Nilai (%)","Benar","Salah","Durasi","Hint","Pelanggaran","Verifikasi","Segel"]];
+      state.records.forEach(r => rows.push([`"${(r.cadetName||"").replace(/"/g,'""')}"`,r.pkg,r.score,r.correct,r.wrong,fmtTime(r.durationSec||0),r.hints||0,r.strikes||0,r.integrity||"ASLI",(r.sig||"").slice(0,12)]));
+      const blob = new Blob([rows.map(x=>x.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
+      const u = URL.createObjectURL(blob); const a = document.createElement("a");
+      a.href = u; a.download = `rekap_navigasi_asike_${new Date().toISOString().slice(0,10)}.csv`; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(u);
+      showToast("CSV Rekap diunduh!");
+    }
+    function printRekapA4() {
+      document.getElementById("printTitle").textContent = "REKAP NILAI UJIAN NAVIGASI ANJUNGAN — MV. ASIKE GLOBAL";
+      document.getElementById("printDate").textContent = new Date().toLocaleString("id-ID");
+      document.getElementById("printBody").innerHTML = `<table><thead><tr><th>No</th><th>Nama Cadet</th><th>Paket</th><th>Nilai</th><th>Benar/Salah</th><th>Durasi</th><th>Hint</th><th>Pelanggaran</th><th>Verifikasi</th></tr></thead><tbody>` +
+        (state.records.length ? state.records.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.cadetName)}</td><td>${esc(r.pkg)}</td><td>${r.score}%</td><td>${r.correct}/${r.wrong}</td><td>${fmtTime(r.durationSec||0)}</td><td>${r.hints||0}x</td><td>${r.strikes||0}x</td><td>${esc(r.integrity||"ASLI")}</td></tr>`).join("") : `<tr><td colspan="9" style="text-align:center;">Belum ada data.</td></tr>`) + `</tbody></table>`;
+      window.print();
+    }
+
+    // =========================================================================
+    // 9. INIT APP (URL PARAMS, AUTO-INJECT SYNC, AUTO-RESUME)
+    // =========================================================================
+    async function initApp() {
+      loadAllStorage();
+      updateClocks(); setInterval(updateClocks, 1000);
+      loadSettingsToUI();
+
+      const params = new URLSearchParams(window.location.search);
+      // Mode C: Auto-Inject Firebase Sync URL dari Link Cadet (?sync=BASE64)
+      if (params.get("sync")) {
+        try {
+          const decoded = decB64(params.get("sync"));
+          if (decoded && decoded.fb) {
+            state.settings.fbUrl = decoded.fb.replace(/\/+$/,"");
+            localStorage.setItem(STORE_SETTINGS, JSON.stringify(state.settings));
+          }
+        } catch (e) {}
+      }
+      if (params.get("wa")) {
+        state.settings.wa = params.get("wa").replace(/[^0-9]/g,"");
+        localStorage.setItem(STORE_SETTINGS, JSON.stringify(state.settings));
+      }
+
+      await initSyncEngine();
+
+      if (params.get("report")) {
+        const rec = await processImportRaw(params.get("report"));
+        if (rec) {
+          showToast(rec.integrity === "MANIPULASI TERDETEKSI" ? `🚨 AWAS: Laporan ${rec.cadetName} DIMANIPULASI!` : `✅ Laporan ${rec.cadetName} masuk ke Admin Panel!`);
+          try { window.history.replaceState({}, "", baseUrl()); } catch (e) {}
+          openPinModal();
+        }
+      }
+
+      const p = (params.get("paket") || "").toUpperCase();
+      if (["ALPHA","BRAVO","CHARLIE"].includes(p)) {
+        state.lockedPkg = p; state.selectedPkg = p;
+        document.getElementById("pkgPicker").classList.add("hidden");
+        document.getElementById("pkgLockedBox").classList.remove("hidden");
+        document.getElementById("pkgLockedText").textContent = `PAKET ${p} (20 Soal Acak Unik)`;
+      }
+
+      // Auto-Resume sesi ujian bila browser di-refresh
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORE_SESSION));
+        if (saved && saved.sessionId && saved.questions && saved.questions.length) {
+          Object.assign(state, saved, { active: true, initWidth: window.innerWidth });
+          enterQuizUI();
+          showToast("Sesi ujian dilanjutkan otomatis!");
+          return;
+        }
+      } catch (e) {}
+
+      checkRetakeLock();
+    }
+
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>KITAB SAKTI ANJUNGAN V3.0 — Live Real-Time Proctor | MV. Asike Global</title>
+  <title>KITAB SAKTI ANJUNGAN V3.1 — Auto-Cloud Live Proctor | MV. Asike Global</title>
   <style>
     /* =========================================================================
        MARITIME BRIDGE COCKPIT V3.0 — PURE MODERN CSS (ZERO EXTERNAL CDN)
@@ -461,7 +461,9 @@
         <span id="topSyncDot" class="dot-live"></span>
         <span style="color:#fff;">MV. ASIKE GLOBAL</span>
         <span style="color:var(--dim);">|</span>
-        <span id="topSyncLabel" style="color:var(--green);">Live Sync Siap</span>
+        <span id="topSyncLabel" style="color:var(--green);">Live Cloud (Firebase RTDB)</span>
+        <span id="topSyncTime" style="color:var(--cyan);font-family:ui-monospace,monospace;"></span>
+        <button id="btnRetrySync" type="button" class="btn btn-sm btn-red hidden" style="padding:2px 7px;min-height:20px;font-size:10px;" onclick="retryCloudSync()">↻ Retry</button>
       </div>
       <div class="flex-row" style="font-family:ui-monospace,monospace;">
         <span id="clockWIB" style="color:var(--cyan);">WIB --:--:--</span>
@@ -495,7 +497,7 @@
           </svg>
         </div>
         <div>
-          <div class="brand-kicker">KITAB SAKTI ANJUNGAN • V3.0 LIVE PROCTOR</div>
+          <div class="brand-kicker">KITAB SAKTI ANJUNGAN • V3.1 AUTO-CLOUD PROCTOR</div>
           <div class="brand-title">Ujian Navigasi Online — MV. Asike Global</div>
         </div>
       </div>
@@ -512,8 +514,8 @@
     <section id="viewLogin" class="stack-lg">
       <div class="card" style="background:linear-gradient(135deg,rgba(13,24,41,0.95),rgba(0,229,255,0.12));border-color:var(--border-cyan);">
         <div class="flex-between" style="margin-bottom:8px;">
-          <span class="badge b-cyan">V3.0 Live Real-Time Proctor • 90 Bank Soal</span>
-          <span id="syncModeBadge" class="badge b-green">Live Radar Aktif</span>
+          <span class="badge b-cyan">V3.1 Auto-Cloud Live Proctor • 90 Bank Soal</span>
+          <span id="syncModeBadge" class="badge b-green">Live Cloud (Firebase RTDB)</span>
         </div>
         <h1 style="font-size:clamp(21px,4vw,29px);font-weight:900;color:#fff;margin-bottom:6px;">Siap Tes Ilmu Anjungan Lo, Ces?</h1>
         <p style="font-size:13.5px;color:#cbd5e1;max-width:780px;">
@@ -724,13 +726,16 @@
           <div class="flex-row">
             <span class="badge b-green" style="padding:5px 11px;"><span class="dot-live"></span> LIVE AKTIF</span>
             <span id="radarOnlineCount" style="font-size:13px;font-weight:800;color:#fff;">0 Cadet Online</span>
+            <span id="radarLastSync" style="font-size:11.5px;color:var(--cyan);font-family:ui-monospace,monospace;">Sync: --:--:--</span>
           </div>
           <div class="flex-row">
             <label class="flex-row" style="font-size:12px;font-weight:700;color:#cbd5e1;cursor:pointer;">
               <input id="radarAlarmToggle" type="checkbox" checked style="width:16px;height:16px;accent-color:var(--cyan);" />
               <span>🔊 Alarm Radar 2/O</span>
             </label>
+            <button type="button" class="btn btn-sm btn-cyan" onclick="refreshAdmin()">🔄 Refresh Cloud</button>
             <button id="btnSimLive" type="button" class="btn btn-sm btn-gold" onclick="toggleLiveSimulation()">⚡ Simulasi 3 Cadet Live</button>
+            <button type="button" class="btn btn-sm btn-ghost" style="color:#f87171;" onclick="askClearOldSessions()">🗑️ Bersihkan Sesi Lama/Tes</button>
           </div>
         </div>
 
@@ -958,6 +963,9 @@
     // =========================================================================
     // 1. KEAMANAN, HASH SHA-256 & OBFUSKASI KUNCI JAWABAN
     // =========================================================================
+    const DEFAULT_RTDB_URL = "https://" + "esron-c68d6-default-rtdb" + ".firebaseio.com";
+    const RTDB_ROOT = "kitab_sakti_ujian_v3";
+    const STORE_RTDB_URL = "asike_rtdb_url";
     const STORE_RECORDS = "asike_v3_records";
     const STORE_SETTINGS = "asike_v3_settings";
     const STORE_CUSTOM_Q = "asike_v3_custom_q";
@@ -1007,113 +1015,9 @@
     }
 
     // =========================================================================
-    // 2. BANK SOAL 90 SOAL UNIK & 100% AKURAT (30 ALPHA, 30 BRAVO, 30 CHARLIE)
+    // 3. STATE & GLOBAL SYNC ENGINE (AUTO-CLOUD RTDB + FAST POLLING + SSE)
     // =========================================================================
-    const BASE_BANK = {
-      ALPHA: [
-        { id:"A01", bab:"Bab 1 ETA", q:"Jarak 310 NM, speed 9 knot, berangkat Selasa 16:45:00 WIB. Berapa ETA akurat hingga ke detik?", o:["Kamis, 03:11:40 WIB","Rabu, 03:11:40 WIB","Kamis, 02:11:40 WIB","Kamis, 03:11:20 WIB"], k:22, h:"Bagi 310 ÷ 9 = 34,4444 jam. Sisa koma × 60 jadi menit, sisa koma menit × 60 jadi detik.", e:"310 ÷ 9 = 34 jam 26 menit 40 detik. Menit: 45 + 26 = 71 → 11 menit (+1 jam). Jam: 16 + 34 + 1 = 51 → +2 hari (Selasa→Kamis), 51 − 48 = 03. Hasil: Kamis, 03:11:40 WIB." },
-        { id:"A02", bab:"Bab 1 ETA", q:"Jarak 237 NM, speed 8 knot, berangkat Senin 22:40:00 WIB. Berapa ETA akurat hingga ke detik?", o:["Selasa, 04:17:30 WIB","Rabu, 04:17:30 WIB","Rabu, 03:17:30 WIB","Rabu, 04:17:15 WIB"], k:17, h:"237 ÷ 8 = 29,625 jam. Ingat 0,625 × 60 = 37,5 menit!", e:"237 ÷ 8 = 29 jam 37 menit 30 detik. Menit: 40 + 37 = 77 → 17 menit (+1 jam). Jam: 22 + 29 + 1 = 52 → +2 hari (Senin→Rabu), 52 − 48 = 04. Hasil: Rabu, 04:17:30 WIB." },
-        { id:"A03", bab:"Bab 2 Kompas Error", q:"True Course (T) = 135°, Variasi = 3° W, Deviasi = 2° E. Berapakah Haluan Kompas (C)?", o:["134°","140°","136°","130°"], k:16, h:"Turun T → M → C: West ditambah (+), East dikurangi (−).", e:"T→M: 135° + 3°(W) = 138° (M). M→C: 138° − 2°(E) = 136° (C). Kompas Error = 1° W." },
-        { id:"A04", bab:"Bab 2 Kompas Error", q:"Haluan Kompas (C) = 280°, Deviasi = 4° W, Variasi = 1° E. Berapakah Haluan Sejati (T)?", o:["283°","275°","285°","277°"], k:19, h:"Naik C → T pakai mantra CADET: East ditambah (+), West dikurangi (−).", e:"C→M: 280° − 4°(W) = 276° (M). M→T: 276° + 1°(E) = 277° (T). CE = 3° W." },
-        { id:"A05", bab:"Bab 3 Baringan", q:"Haluan sejati kapal 075°, mercusuar tepat di Melintang Kanan / Timur relatif (090°). Berapa baringan sejatinya?", o:["165°","345°","120°","195°"], k:22, h:"Baringan Sejati = Haluan Kapal + 090°.", e:"075° + 090° = 165°." },
-        { id:"A06", bab:"Bab 3 Baringan", q:"Haluan sejati 330°, pulau terlihat di Haluan Kanan / Timur Laut relatif (045°). Berapa baringan sejatinya?", o:["285°","015°","045°","375°"], k:17, h:"330° + 045° = 375°. Jika ≥ 360°, kurangi 360°!", e:"330° + 045° = 375° − 360° = 015°." },
-        { id:"A07", bab:"Bab 7 UKC", q:"Kedalaman peta 11,8 m, pasang 1,6 m, draft kapal 8,4 m, squat 0,6 m. Berapakah UKC kapal?", o:["5,0 meter","3,8 meter","4,4 meter","4,0 meter"], k:16, h:"UKC = (Kedalaman Peta + Pasang) − (Draft + Squat).", e:"(11,8 + 1,6) − (8,4 + 0,6) = 13,4 − 9,0 = 4,4 meter." },
-        { id:"A08", bab:"Bab 14 Jangkar", q:"Kedalaman laut 22 meter, cuaca normal. Pakai rumus praktis (Kedalaman × 5) ÷ 27,5 m, berapa segel rantai yang ideal diarea?", o:["2 segel (55 meter)","3 segel (82,5 meter)","5 segel (137,5 meter)","4 segel (110 meter)"], k:19, h:"22 × 5 = 110 m, lalu bagi 27,5 m per segel.", e:"22 × 5 = 110 meter ÷ 27,5 = tepat 4 segel (110 meter), cocok untuk kedalaman 18–27 meter." },
-        { id:"A09", bab:"Bab 15 Sunrise/Sunset", q:"Kapal di perairan Padang bujur 100° E (WIB, patokan 105° E). LMT Sunset = 18:10. Jam berapa Sunset / awal waktu berbuka puasa (WIB)?", o:["18:30 WIB","17:50 WIB","18:10 WIB","18:20 WIB"], k:22, h:"100° E ada 5° ke Barat dari 105° E → lebih lambat (+ 5 × 4 menit).", e:"Selisih 5° ke Barat = +20 menit. 18:10 + 20 menit = 18:30 WIB." },
-        { id:"A10", bab:"Bab 15 Sunrise/Sunset", q:"Kapal dekat Belawan bujur 99° E (WIB, patokan 105° E). LMT Sunrise = 06:00. Jam berapa Sunrise dalam WIB?", o:["05:36 WIB","06:24 WIB","06:12 WIB","06:00 WIB"], k:17, h:"Selisih 6° ke Barat dari 105° E → 6 × 4 = +24 menit.", e:"105° − 99° = 6° ke Barat → lebih lambat 24 menit. 06:00 + 24 menit = 06:24 WIB." },
-        { id:"A11", bab:"Bab 4 P2TL", q:"Malam hari kapal tenaga terlihat di sisi kanan kapal kita menampakkan lampu lambung MERAH, baringan tetap & jarak makin dekat. Tindakan wajib kapal kita adalah...", o:["Pertahankan haluan dan tambah kecepatan","Belok tajam ke kiri memotong haluannya","Menyimpang (give-way) dengan belok kanan atau kurangi speed lewat buritannya","Bunyikan 1 tiup panjang lalu berhenti"], k:16, h:"Situasi Crossing (Aturan 15): kapal di kanan kita (terlihat lampu merah) = kita yang wajib mengalah!", e:"Kita adalah Give-Way Vessel. Wajib menyimpang tegas ke kanan atau kurangi kecepatan agar lewat di belakang buritannya." },
-        { id:"A12", bab:"Bab 4 P2TL", q:"Saat jaga malam, kamu melihat 1 lampu PUTIH tunggal di depan dan jarak makin dekat (Overtaking). Siapa yang wajib menghindar?", o:["Kapal yang disusul wajib belok kanan","Kapal yang lebih kecil","Dua-duanya wajib berhenti","Kapal kita yang menyusul wajib menjauhi jalur kapal yang disusul"], k:19, h:"Aturan 13 P2TL: setiap kapal yang menyusul wajib menghindari kapal yang disusul.", e:"Kapal penyusul (Overtaking Vessel) wajib tetap menjauhi jalur kapal yang disusul sampai benar-benar lewat dan bebas." },
-        { id:"A13", bab:"Bab 4 P2TL", q:"Dua kapal tenaga berhadapan persis (Head-On) di laut terbuka. Apa tindakan wajib kedua kapal menurut P2TL Aturan 14?", o:["Masing-masing mengubah haluan ke KANAN agar berpapasan lambung kiri dengan lambung kiri","Masing-masing belok ke kiri","Kapal yang lebih lambat berhenti","Membunyikan 5 tiup pendek lalu jalan lurus"], k:22, h:"Adu banteng (Head-On) selalu buang ke KANAN!", e:"Sesuai Aturan 14, kedua kapal wajib mengubah haluan ke kanan sehingga berpapasan port-to-port." },
-        { id:"A14", bab:"Bab 4 Lampu Kapal", q:"Malam hari terlihat 2 lampu MERAH keliling tersusun vertikal tanpa lampu lambung. Apa arti lampu tersebut?", o:["Kapal Pandu sedang bertugas","Kapal Tidak Terkendali (NUC) yang tidak mempunyai laju terhadap air","Kapal sedang labuh jangkar","Kapal penangkap ikan"], k:17, h:"Merah-Merah vertikal = NUC (Not Under Command).", e:"2 lampu merah vertikal adalah tanda kapal NUC. Tanpa lampu lambung berarti kapal tidak bergerak terhadap air." },
-        { id:"A15", bab:"Bab 5 IALA-A", q:"Di wilayah IALA-A (Indonesia), saat kapal MASUK dari laut menuju pelabuhan, pelampung warna apa yang berada di sisi KIRI (Port)?", o:["Hijau berbentuk kerucut","Kuning bertanda silang","Merah berbentuk silinder (can)","Hitam-merah-hitam"], k:16, h:"Masuk pelabuhan IALA-A: Merah Kiri, Hijau Kanan.", e:"Di IALA-A saat masuk pelabuhan, sisi Kiri (Port) ditandai pelampung Merah (silinder) dan Kanan (Starboard) Hijau (kerucut)." },
-        { id:"A16", bab:"Bab 5 IALA-A", q:"Pelampung Cardinal Mark berwarna hitam di atas dan kuning di bawah, dua kerucut mengarah ke ATAS, lampu berkedip terus-menerus (Q/VQ). Di sisi mana perairan aman?", o:["Sebelah Timur (E)","Sebelah Selatan (S)","Sebelah Barat (W)","Sebelah Utara (N) pelampung"], k:19, h:"Kedip terus tanpa henti = angka jam 12 (Utara).", e:"North Cardinal Mark menandakan perairan aman berada di sebelah Utara (N) pelampung." },
-        { id:"A17", bab:"Bab 6 Radar", q:"Di Radar ARPA terbaca CPA = 0.08 NM dan TCPA = 8 menit. Apa artinya bagi Perwira Jaga?", o:["Risiko tubrukan sangat tinggi dalam 8 menit, segera olah gerak menghindar","Target aman lewat jauh","Target sudah menjauh 8 menit lalu","Radar harus di-restart"], k:22, h:"CPA mendekati 0.0 NM dengan TCPA kecil = bahaya tubrukan!", e:"CPA 0.08 NM (~148 m) dalam 8 menit berarti bahaya tubrukan nyata. Segera lapor Perwira Jaga/Nakhoda dan olah gerak sesuai P2TL." },
-        { id:"A18", bab:"Bab 8 Beaufort", q:"Saat mengisi Log Book, angin bertiup 22–27 knot, gelombang besar 3–4 m mulai terbentuk dan buih putih makin luas. Ini Skala Beaufort berapa?", o:["Beaufort 2 (Light Breeze)","Beaufort 6 (Strong Breeze / Angin Kencang)","Beaufort 0 (Calm)","Beaufort 12 (Hurricane)"], k:17, h:"Beaufort 6 = angin kencang 22–27 knot.", e:"Kecepatan angin 22–27 knot dengan ombak 3–4 meter adalah ciri Skala Beaufort 6 (Strong Breeze)." },
-        { id:"A19", bab:"Bab 7 Squat", q:"Apa yang terjadi pada sarat (draft) kapal saat melaju kencang di perairan dangkal akibat efek Squat?", o:["Kapal terangkat lebih tinggi","Draft tidak berubah sama sekali","Kapal tersedot turun lebih dalam sehingga UKC makin tipis","Kecepatan kapal otomatis nol"], k:16, h:"Efek Squat menyedot lambung kapal ke bawah di air dangkal!", e:"Efek Squat menyebabkan kapal turun lebih dalam (mengurangi UKC) dan besarnya meningkat sebanding dengan kuadrat kecepatan." },
-        { id:"A20", bab:"Bab 9 Kemudi", q:"Pandu memerintahkan \"Midships\" lalu \"Steady\". Apa tindakan Juru Mudi yang benar?", o:["Putar kemudi penuh ke kanan","Pindah ke autopilot tanpa lapor","Biarkan kemudi di sudut terakhir","Ulangi perintah, luruskan kemudi ke 0°, lalu tahan haluan tepat pada derajat kompas saat itu"], k:19, h:"Midships = 0°, Steady = tahan haluan saat itu.", e:"Wajib repeat back, kembalikan kemudi ke 0° (Midships), lalu pertahankan haluan (Steady)." },
-        { id:"A21", bab:"Bab 9 Kemudi", q:"Apa arti perintah kemudi \"Nothing to Port\" dari Nakhoda atau Pandu?", o:["Haluan kapal tidak boleh melenceng sedikit pun ke KIRI","Putar kemudi penuh ke kiri","Tidak ada kapal di kiri","Matikan kemudi kiri"], k:22, h:"Port = Kiri; Nothing to Port = jangan jatuh ke kiri!", e:"Juru Mudi harus menjaga agar haluan tidak menyimpang ke kiri dari haluan yang diperintahkan." },
-        { id:"A22", bab:"Bab 10 Radio VHF", q:"Kapal mengalami kebocoran hebat dan terancam tenggelam di laut. Panggilan darurat apa yang wajib dipancarkan di VHF Channel 16?", o:["PAN-PAN (3x)","MAYDAY, MAYDAY, MAYDAY","SÉCURITÉ (3x)","STAND-BY (3x)"], k:17, h:"Bahaya nyawa/tenggelam = Distress Call.", e:"MAYDAY (3x) di VHF Ch 16 adalah panggilan darurat tingkat tertinggi (Distress) saat nyawa atau kapal terancam langsung." },
-        { id:"A23", bab:"Bab 10 Radio VHF", q:"Bagaimana ejaan Alfabet Fonetik Internasional yang benar untuk huruf M - V - A?", o:["Mary – Victor – Alpha","Mike – Victory – America","Mike – Victor – Alfa","Metro – Victor – Alfa"], k:16, h:"M=Mike, V=Victor, A=Alfa.", e:"Standar maritim IMO/ITU: M = Mike, V = Victor, A = Alfa." },
-        { id:"A24", bab:"Bab 11 Suling", q:"Kapal lain membunyikan 5 tiup pendek cepat (•••••) dari sulingnya. Apa artinya?", o:["Belok ke kanan","Belok ke kiri","Mesin mundur","Ragu atas tindakan kita / peringatan bahaya tubrukan"], k:19, h:"5 pendek = sinyal ragu / warning!", e:"Sesuai P2TL Aturan 34(d), 5 tiup pendek atau lebih menandakan keraguan atau peringatan bahaya tubrukan." },
-        { id:"A25", bab:"Bab 11 Sosok Benda", q:"Siang hari terlihat kapal memasang 3 bola hitam tersusun vertikal. Apa artinya?", o:["Kapal sedang kandas (Aground)","Kapal sedang labuh jangkar","Kapal sedang menunda","Kapal sedang berlayar dengan layar"], k:22, h:"1 bola = labuh, 2 bola = NUC, 3 bola = ...", e:"3 bola hitam vertikal adalah sosok benda siang hari untuk kapal yang sedang KANDAS." },
-        { id:"A26", bab:"Bab 12 Peta Laut", q:"Saat mengukur jarak (NM) di peta laut kertas Mercator, skala mana yang WAJIB dipakai?", o:["Skala Bujur di atas/bawah peta","Skala Lintang di tepi kiri/kanan peta sejajar posisi kapal","Penggaris sentimeter biasa","Mawar pedoman"], k:17, h:"1 menit Lintang (1') selalu = 1 NM.", e:"Di peta Mercator hanya Skala Lintang (kiri/kanan) yang konstan untuk mengukur jarak dalam Nautical Miles." },
-        { id:"A27", bab:"Bab 12 Pasang Surut", q:"Dalam aturan cepat pasang surut Rule of Twelfths (6 jam), bagaimana urutan kenaikan air per jamnya?", o:["2 - 2 - 2 - 2 - 2 - 2","6 - 3 - 2 - 1 - 0 - 0","1 - 2 - 3 - 3 - 2 - 1 (per 12 bagian)","1 - 1 - 4 - 4 - 1 - 1"], k:16, h:"Paling deras di jam ke-3 dan ke-4!", e:"Pola Rule of Twelfths adalah 1/12, 2/12, 3/12, 3/12, 2/12, 1/12 dari total tunggang pasang." },
-        { id:"A28", bab:"Bab 13 Darurat MOB", q:"Kru jatuh ke laut dari lambung KANAN kapal. Apa reaksi 10 detik pertama yang paling tepat?", o:["Putar kemudi ke kiri lalu diam","Langsung melompat tanpa pelampung","Matikan mesin utama saja","Teriak MOB Starboard, lempar lifebuoy, putar kemudi ke KANAN (sisi korban), tekan tombol MOB"], k:19, h:"Putar kemudi ke sisi korban agar buritan & baling-baling menjauh!", e:"Memutar kemudi ke sisi korban menjauhkan baling-baling dari korban, sembari teriak, lempar lifebuoy, dan tekan MOB di GPS/ECDIS." },
-        { id:"A29", bab:"Bab 14 Pilot Ladder", q:"Di sisi lambung manakah Pilot Ladder (tangga pandu) idealnya dipasang saat Pandu akan naik?", o:["Di sisi lee side (terlindung dari angin & ombak) dengan anak tangga rata dan lifebuoy siaga","Di sisi yang langsung dihantam ombak besar","Tepat di dekat baling-baling buritan","Bebas tanpa lampu penerangan saat malam"], k:22, h:"Lee side = sisi yang tenang dan terlindung angin!", e:"Pilot Ladder dipasang di lee side (terlindung angin/ombak), rata, aman, tinggi sesuai permintaan Pandu, dengan lifebuoy & penerangan." },
-        { id:"A30", bab:"Bab 14 Jangkar", q:"Mengapa kode warna cat putih pada Kenter Shackle rantai jangkar penting, dan kapan idealnya naik anjungan sebelum ganti jaga?", o:["Hanya hiasan; naik anjungan pas jam ganti jaga","Menghitung jumlah segel yang keluar di air; naik anjungan minimal 15 menit sebelum ganti jaga","Menandai merek rantai; naik 10 menit sesudah jam jaga","Menandai jangkar kiri; cukup telepon dari kabin"], k:17, h:"1 mata putih = 1 segel; adaptasi mata malam butuh minimal 15 menit!", e:"Cat putih di kanan-kiri Kenter Shackle memudahkan menghitung jumlah segel di air, dan serah terima jaga idealnya 15 menit sebelumnya." }
-      ],
-
-      BRAVO: [
-        { id:"B01", bab:"Bab 1 ETA", q:"Jarak 385 NM, speed 8 knot, berangkat Kamis 19:35:00 WIB. Berapa ETA akurat hingga ke detik?", o:["Sabtu, 19:42:30 WIB","Jumat, 19:42:30 WIB","Sabtu, 19:42:15 WIB","Sabtu, 20:42:30 WIB"], k:22, h:"385 ÷ 8 = 48,125 jam. Ingat 0,125 × 60 = 7,5 menit!", e:"385 ÷ 8 = 48 jam 07 menit 30 detik. Menit: 35 + 7 = 42. Jam: 19 + 48 = 67 → +2 hari (Kamis→Sabtu), 67 − 48 = 19. Hasil: Sabtu, 19:42:30 WIB." },
-        { id:"B02", bab:"Bab 1 ETA", q:"Jarak 265 NM, speed 9 knot, berangkat Rabu 14:50:00 WIB. Berapa ETA akurat hingga ke detik?", o:["Jumat, 20:16:40 WIB","Kamis, 20:16:40 WIB","Kamis, 19:16:40 WIB","Kamis, 20:16:20 WIB"], k:17, h:"265 ÷ 9 = 29,4444 jam = 29j 26m 40d.", e:"Menit: 50 + 26 = 76 → 16 menit (+1 jam). Jam: 14 + 29 + 1 = 44 → +1 hari (Rabu→Kamis), 44 − 24 = 20. Hasil: Kamis, 20:16:40 WIB." },
-        { id:"B03", bab:"Bab 2 Kompas Error", q:"Haluan Kompas (C) = 248°, Deviasi = 4° W, Variasi = 2° E. Berapakah Haluan Sejati (T)?", o:["250°","254°","246°","242°"], k:16, h:"Naik C → T (CADET): West dikurangi, East ditambah.", e:"C→M: 248° − 4°(W) = 244°. M→T: 244° + 2°(E) = 246° (T). CE = 2° W." },
-        { id:"B04", bab:"Bab 2 Kompas Error", q:"Haluan Sejati (T) = 060°, Variasi = 2° E, Deviasi = 5° W. Berapakah Haluan Kompas (C)?", o:["057°","053°","067°","063°"], k:19, h:"Turun T → C: East dikurangi, West ditambah.", e:"T→M: 060° − 2°(E) = 058°. M→C: 058° + 5°(W) = 063° (C). CE = 3° W." },
-        { id:"B05", bab:"Bab 3 Baringan", q:"Haluan sejati 040°, kapal target tepat di Melintang Kiri / Barat relatif (270°). Berapa baringan sejatinya?", o:["310°","130°","350°","220°"], k:22, h:"040° + 270° = 310° (atau 040° − 90° + 360°).", e:"040° + 270° = 310°." },
-        { id:"B06", bab:"Bab 3 Baringan", q:"Haluan sejati 195°, suar terlihat di Buritan Kanan / Tenggara relatif (135°). Berapa baringan sejatinya?", o:["060°","330°","315°","015°"], k:17, h:"195° + 135° = ?", e:"195° + 135° = 330°." },
-        { id:"B07", bab:"Bab 7 UKC", q:"Kedalaman peta 10,4 m, pasang 1,9 m, draft kapal 7,9 m, squat 0,7 m. Berapakah UKC kapal?", o:["4,4 meter","3,1 meter","3,7 meter","2,9 meter"], k:16, h:"UKC = (10,4 + 1,9) − (7,9 + 0,7).", e:"12,3 − 8,6 = 3,7 meter." },
-        { id:"B08", bab:"Bab 14 Jangkar", q:"Perwira Jaga memerintahkan area rantai jangkar sebanyak 5 segel di air. Berapa total panjang rantai tersebut dalam meter?", o:["110 meter","165 meter","100 meter","137,5 meter"], k:19, h:"1 segel (shackle) = 27,5 meter.", e:"5 × 27,5 meter = 137,5 meter." },
-        { id:"B09", bab:"Bab 15 Sunrise/Sunset", q:"Kapal di Laut Jawa bujur 108° E (WIB, patokan 105° E). LMT Sunrise = 05:52. Jam berapa Sunrise dalam WIB?", o:["05:40 WIB","06:04 WIB","05:52 WIB","05:32 WIB"], k:22, h:"108° E ada 3° ke Timur dari 105° E → lebih cepat (− 12 menit).", e:"Selisih 3° ke Timur = −12 menit. 05:52 − 12 menit = 05:40 WIB." },
-        { id:"B10", bab:"Bab 15 Sunrise/Sunset", q:"Kapal mendekati Makassar bujur 119° E (WITA, patokan 120° E). LMT Sunset = 18:08. Jam berapa Sunset dalam WITA?", o:["18:04 WITA","18:12 WITA","18:08 WITA","18:16 WITA"], k:17, h:"119° E ada 1° ke Barat dari 120° E → lebih lambat (+4 menit).", e:"Selisih 1° ke Barat = +4 menit. 18:08 + 4 menit = 18:12 WITA." },
-        { id:"B11", bab:"Bab 4 P2TL", q:"Dalam situasi berpotongan (Crossing), jika kita Stand-On Vessel, namun kapal Give-Way tidak kunjung menghindar hingga sangat dekat, apa kewajiban kita?", o:["Tetap jalan lurus sampai bertabrakan","Mematikan lampu navigasi","Mengambil tindakan menghindar terbaik untuk mencegah tubrukan (Aturan 17)","Cukup menyalakan lampu sorot"], k:16, h:"Aturan 17 P2TL: kapal bertahan wajib bertindak jika tubrukan tak terhindarkan lagi!", e:"Stand-On Vessel awalnya mempertahankan haluan & speed, tetapi bila Give-Way tidak bertindak tepat, kita wajib segera bermanuver menghindari tubrukan." },
-        { id:"B12", bab:"Bab 4 Lampu Kapal", q:"Malam hari terlihat sebuah kapal menyalakan lampu KUNING di atas lampu putih buritan. Itu tanda kapal apa?", o:["Kapal penangkap ikan","Kapal Pandu","Kapal labuh jangkar","Kapal sedang menunda (Towing Vessel)"], k:19, h:"Lampu kuning di buritan = Towing Light!", e:"Lampu tunda (Towing Light) berwarna kuning dengan sektor sama seperti lampu buritan, dipasang tepat di atas lampu buritan putih." },
-        { id:"B13", bab:"Bab 4 Lampu Kapal", q:"Susunan lampu keliling vertikal MERAH – PUTIH – MERAH pada malam hari menandakan kapal apa?", o:["Kapal Terbatas Kemampuan Olah Geraknya (RAM)","Kapal kandas","Kapal terkungkung saratnya (CBD)","Kapal NUC"], k:22, h:"Merah-Putih-Merah = RAM (Restricted in Ability to Manoeuvre).", e:"Kapal RAM (seperti kapal keruk atau pemasang kabel bawah laut) menyalakan 3 lampu keliling vertikal Merah–Putih–Merah." },
-        { id:"B14", bab:"Bab 5 IALA-A", q:"Di perairan Indonesia (IALA-A), saat kapal MASUK ke pelabuhan dari laut, pelampung warna apa yang berada di sisi KANAN (Starboard)?", o:["Merah silinder","Hijau berbentuk kerucut (conical)","Putih-merah vertikal","Kuning-hitam"], k:17, h:"Masuk pelabuhan IALA-A: Merah Kiri, Hijau Kanan.", e:"Sisi Kanan (Starboard) saat masuk pelabuhan di wilayah IALA-A ditandai pelampung HIJAU berbentuk kerucut." },
-        { id:"B15", bab:"Bab 5 IALA-A", q:"Pelampung Cardinal Mark berwarna hitam-kuning-hitam yang berkedip 3 kali berulang (jam 3) menandakan perairan aman di sebelah...", o:["Utara (N)","Barat (W)","Timur (E) pelampung","Selatan (S)"], k:16, h:"Trik jam dinding: jam 3 ada di sebelah kanan = Timur!", e:"East Cardinal Mark berkedip 3 kali (jam 3), menandakan perairan aman berada di sebelah Timur (E) pelampung." },
-        { id:"B16", bab:"Bab 6 Radar", q:"Apa perbedaan fungsi EBL dan VRM pada layar Radar kapal?", o:["Keduanya untuk mengatur kecerahan layar","EBL untuk kecepatan, VRM untuk haluan","EBL untuk komunikasi radio, VRM untuk GPS","EBL (Electronic Bearing Line) mengukur arah baringan (°), VRM (Variable Range Marker) mengukur jarak (NM)"], k:19, h:"Bearing = arah derajat, Range = jarak!", e:"EBL adalah garis baringan elektronik untuk membaca derajat target, sedangkan VRM adalah lingkaran jarak variabel untuk mengukur jarak NM." },
-        { id:"B17", bab:"Bab 7 Squat", q:"Faktor utama apa yang paling drastis memperbesar efek Squat kapal di alur dangkal?", o:["Kuadrat kecepatan kapal (kecepatan naik 2x, squat naik 4x)","Warna cat lambung kapal","Jumlah kru di anjungan","Arah angin di buritan"], k:22, h:"Squat berbanding lurus dengan V² (kecepatan kuadrat)!", e:"Menurunkan kecepatan adalah cara tercepat dan paling efektif untuk mengurangi efek Squat di perairan dangkal." },
-        { id:"B18", bab:"Bab 3 Baringan", q:"Saat membaring kapal lain tiap 5 menit, derajat baringannya TETAP dan jaraknya terus BERKURANG (CBDR). Apa kesimpulannya?", o:["Kapal pasti lewat aman di belakang","Ada risiko bahaya tubrukan nyata!","Kapal target sedang labuh jangkar","Kompas sedang rusak"], k:17, h:"CBDR = Constant Bearing, Decreasing Range!", e:"Sesuai P2TL Aturan 7, baringan tetap dengan jarak berkurang adalah tanda utama risiko tubrukan." },
-        { id:"B19", bab:"Bab 9 Kemudi", q:"Nakhoda memerintahkan \"Hard a-Starboard\", lalu beberapa saat kemudian \"Ease to 10\". Apa artinya?", o:["Putar kemudi penuh ke kiri lalu berhenti","Matikan kemudi lalu pindah autopilot","Putar kemudi mentok penuh ke KANAN (~35°), lalu kurangi sudut kemudi menjadi 10° Kanan","Luruskan kemudi ke 0°"], k:16, h:"Hard a-Starboard = mentok kanan; Ease to 10 = kurangi ke 10°.", e:"Juru Mudi memutar kemudi mentok kanan (~35°), lalu saat diperintah Ease to 10 mengurangi sudutnya kembali ke 10° Starboard." },
-        { id:"B20", bab:"Bab 9 Kemudi", q:"Bagaimana prosedur komunikasi (Repeat Back) yang benar bagi Juru Mudi saat menerima perintah kemudi dari Nakhoda atau Pandu?", o:["Diam saja langsung putar kemudi","Cukup mengangguk kepala","Menjawab \"Oke siap\" tanpa menyebut angka","Ulangi perintah dengan lantang, putar kemudi, lalu lapor kembali saat sudut/haluan tercapai"], k:19, h:"Closed-loop communication wajib di anjungan!", e:"Repeat back mencegah salah dengar: ulangi perintah persis, laksanakan, lalu lapor saat sudah tercapai." },
-        { id:"B21", bab:"Bab 10 Radio VHF", q:"Kapal mengalami mati mesin utama (black-out) di tengah alur ramai namun tidak ada ancaman tenggelam/nyawa. Panggilan prioritas apa yang dipancarkan di VHF Ch 16?", o:["PAN-PAN, PAN-PAN, PAN-PAN","MAYDAY, MAYDAY, MAYDAY","SÉCURITÉ, SÉCURITÉ, SÉCURITÉ","ROGER, ROGER, ROGER"], k:22, h:"Mendesak (Urgency) tapi belum bahaya nyawa = PAN-PAN.", e:"PAN-PAN (3x) digunakan untuk kondisi Urgency seperti mati mesin di alur pelayaran atau kru sakit darurat." },
-        { id:"B22", bab:"Bab 10 Radio VHF", q:"Channel VHF berapakah yang khusus digunakan untuk komunikasi keselamatan navigasi antar anjungan kapal (Bridge-to-Bridge)?", o:["Channel 06","Channel 13","Channel 70","Channel 10"], k:17, h:"Ch 16 = Distress/Calling, Ch 13 = ...", e:"VHF Channel 13 adalah channel internasional untuk komunikasi keselamatan navigasi antar anjungan kapal." },
-        { id:"B23", bab:"Bab 11 Suling", q:"Apa arti isyarat suling 1 tiup pendek (•) dan 3 tiup pendek (•••) saat kapal saling melihat?", o:["1 pendek = belok kiri; 3 pendek = belok kanan","1 pendek = berhenti; 3 pendek = bahaya","1 pendek = saya sedang belok ke KANAN; 3 pendek = mesin saya jalan MUNDUR","1 pendek = minta pandu; 3 pendek = labuh jangkar"], k:16, h:"1=Kanan, 2=Kiri, 3=Mundur!", e:"Sesuai P2TL Aturan 34: 1 tiup pendek berarti mengubah haluan ke kanan, 3 tiup pendek berarti mesin sedang beroperasi mundur." },
-        { id:"B24", bab:"Bab 11 Sosok Benda", q:"Pada siang hari, kapal yang memasang 1 BOLA HITAM di bagian haluannya menandakan kapal tersebut sedang...", o:["Kandas","Menunda","Tidak terkendali (NUC)","Berlabuh jangkar (At Anchor)"], k:19, h:"1 bola hitam di haluan = ...", e:"1 bola hitam di bagian haluan adalah sosok benda siang hari untuk kapal yang sedang berlabuh jangkar." },
-        { id:"B25", bab:"Bab 14 Tali Tambat", q:"Mengapa cadet dan kru dek dilarang keras berdiri di dalam Snap-Back Zone saat proses sandar/lepas tali?", o:["Jika tali tambat yang tegang putus, tali menyabet balik dengan energi mematikan","Area tersebut licin karena cat basah","Mengganggu sinyal radar","Khusus tempat penyimpanan jangkar"], k:22, h:"Snap-back = pantulan balik tali tambat bertegangan tinggi!", e:"Tali tambat yang putus saat menahan beban kapal dapat menyabet balik seperti cambuk baja dan berakibat fatal." },
-        { id:"B26", bab:"Bab 14 Tali Tambat", q:"Tali tambat apakah yang dipasang menyilang untuk menahan kapal agar TIDAK bergerak maju atau mundur sepanjang dermaga?", o:["Breast Line","Spring Line (Forward & Aft Spring)","Heaving Line","Messenger Line"], k:17, h:"Breast merapatkan ke dermaga, yang menahan maju-mundur adalah...", e:"Spring Line berfungsi mengunci posisi kapal agar tidak bergeser maju atau mundur sepanjang dermaga." },
-        { id:"B27", bab:"Bab 12 Peta Laut", q:"Apa fungsi TSS (Traffic Separation Scheme) yang digambar berwarna magenta di peta laut pada selat ramai seperti Selat Malaka?", o:["Area khusus memancing","Zona labuh jangkar bebas","Bagan pemisah lalu lintas kapal agar arus kapal berlawanan arah terpisah rapi","Area terlarang bagi semua kapal"], k:16, h:"TSS = jalur satu arah di selat padat seperti jalan tol!", e:"TSS memisahkan jalur lalu lintas kapal berlawanan arah (P2TL Aturan 10) untuk mencegah tubrukan di perairan padat." },
-        { id:"B28", bab:"Bab 13 Darurat", q:"Bagaimana pola bunyi General Emergency Alarm (Alarm Darurat Umum) di atas kapal?", o:["1 tiup panjang terus-menerus","3 tiup pendek lalu diam","5 tiup pendek cepat","7 tiup pendek atau lebih diikuti 1 tiup panjang (••••••• ▬)"], k:19, h:"Pola wajib hafal saat safety drill!", e:"General Emergency Alarm berbunyi 7 tiup pendek atau lebih disusul 1 tiup panjang; seluruh kru segera ke Muster Station membawa lifejacket." },
-        { id:"B29", bab:"Bab 14 Jangkar", q:"Saat Jaga Jangkar (Anchor Watch), tanda paling jelas bahwa kapal mengalami Dragging Anchor (Jangkar Larat) adalah...", o:["Posisi kapal di GPS/ECDIS keluar dari swing circle dan baringan darat berubah terus","Kapal berputar pelan di dalam swing circle mengikuti arus","Lampu jangkar menyala terang","Angin tenang 4 knot"], k:22, h:"Keluar dari lingkaran aman (swing circle) = larat!", e:"Jika posisi kapal keluar dari Anchor Watch Circle dan baringan titik tetap berubah terus, segera lapor Perwira Jaga dan Nakhoda!" },
-        { id:"B30", bab:"Bab 8 Log Book", q:"Apa arti singkatan SOG, COG, dan ROT di layar navigasi anjungan?", o:["Speed Over Ground, Course Over Ground, dan Rate of Turn","Speed On Gyro, Course On Gyro, dan Right Of Turn","Safe Oil Gauge, Center Of Gravity, dan Rudder On Top","Sea Operational Guide, Chart Of Gulf, dan Radar Output"], k:17, h:"Over Ground = terhadap tanah (GPS); ROT = kecepatan belok (°/menit).", e:"SOG = kecepatan terhadap tanah, COG = haluan terhadap tanah, ROT = laju belok kapal dalam derajat per menit." }
-      ],
-
-      CHARLIE: [
-        { id:"C01", bab:"Bab 1 ETA", q:"Jarak 412 NM, speed 9 knot, berangkat Sabtu 21:50:00 WIB. Berapa ETA akurat hingga ke detik?", o:["Senin, 19:36:40 WIB","Minggu, 19:36:40 WIB","Senin, 18:36:40 WIB","Senin, 19:36:20 WIB"], k:22, h:"412 ÷ 9 = 45,7778 jam = 45j 46m 40d.", e:"Menit: 50 + 46 = 96 → 36 menit (+1 jam). Jam: 21 + 45 + 1 = 67 → +2 hari (Sabtu→Senin), 67 − 48 = 19. Hasil: Senin, 19:36:40 WIB." },
-        { id:"C02", bab:"Bab 1 ETA", q:"Jarak 294 NM, speed 8 knot, berangkat Jumat 18:25:00 WIB. Berapa ETA akurat hingga ke detik?", o:["Sabtu, 07:10:00 WIB","Minggu, 07:10:00 WIB","Minggu, 06:10:00 WIB","Minggu, 07:15:00 WIB"], k:17, h:"294 ÷ 8 = 36,75 jam = 36 jam 45 menit 00 detik.", e:"Menit: 25 + 45 = 70 → 10 menit (+1 jam). Jam: 18 + 36 + 1 = 55 → +2 hari (Jumat→Minggu), 55 − 48 = 07. Hasil: Minggu, 07:10:00 WIB." },
-        { id:"C03", bab:"Bab 2 Kompas Error", q:"True Bearing (TB) suar = 085°, Compass Bearing (CB) = 091°, dan Variasi = 2° W. Berapa Kompas Error (CE) dan Deviasinya?", o:["CE = 6° E, Dev = 4° E","CE = 6° W, Dev = 8° W","CE = 6° W, Dev = 4° W","CE = 4° W, Dev = 2° W"], k:16, h:"Compass Best (091° > 085°) → Error West (6° W). Dari Var 2° W ke CE 6° W butuh 4° W lagi!", e:"Selisih 091° − 085° = 6° W (Compass Best Error West). Karena CE = Var + Dev, maka 6° W = 2° W + 4° W → Deviasi = 4° W." },
-        { id:"C04", bab:"Bab 2 Kompas Error", q:"Haluan Kompas (C) = 115°, Deviasi = 3° E, Variasi = 1° W. Berapakah Haluan Sejati (T)?", o:["111°","119°","113°","117°"], k:19, h:"Naik C → T (CADET): East ditambah, West dikurangi.", e:"C→M: 115° + 3°(E) = 118°. M→T: 118° − 1°(W) = 117° (T). CE = 2° E." },
-        { id:"C05", bab:"Bab 3 Baringan", q:"Haluan sejati 215°, kapal lain tepat di Buritan / Selatan relatif (180°). Berapa baringan sejatinya?", o:["035°","395°","125°","305°"], k:22, h:"215° + 180° = 395° → kurangi 360°!", e:"215° + 180° = 395° − 360° = 035°." },
-        { id:"C06", bab:"Bab 3 Baringan", q:"Haluan sejati 020°, tanjung pulau di Haluan Kiri / Barat Laut relatif (315°). Berapa baringan sejatinya?", o:["065°","335°","295°","340°"], k:17, h:"020° + 315° = 335° (atau 020° − 45° + 360°).", e:"020° + 315° = 335°." },
-        { id:"C07", bab:"Bab 7 UKC", q:"Kedalaman peta 13,6 m, pasang 1,2 m, draft kapal 9,5 m, squat 0,8 m. Berapakah UKC kapal?", o:["5,3 meter","3,7 meter","4,5 meter","4,1 meter"], k:16, h:"UKC = (13,6 + 1,2) − (9,5 + 0,8).", e:"14,8 − 10,3 = 4,5 meter." },
-        { id:"C08", bab:"Bab 14 Jangkar", q:"Kedalaman laut 33 meter pada cuaca normal. Pakai rumus (Kedalaman × 5) ÷ 27,5 m, berapa segel rantai jangkar yang pas diarea?", o:["4 segel (110 meter)","3 segel (82,5 meter)","8 segel (220 meter)","6 segel (165 meter)"], k:19, h:"33 × 5 = 165 m, lalu bagi 27,5 m.", e:"165 ÷ 27,5 = tepat 6 segel (165 meter)." },
-        { id:"C09", bab:"Bab 15 Sunrise/Sunset", q:"Kapal di Selat Makassar bujur 117° E (WITA, patokan 120° E). LMT Sunset = 18:05. Jam berapa Sunset dalam WITA?", o:["18:17 WITA","17:53 WITA","18:05 WITA","18:25 WITA"], k:22, h:"117° E ada 3° ke Barat dari 120° E → lebih lambat (+12 menit).", e:"Selisih 3° ke Barat = +12 menit. 18:05 + 12 menit = 18:17 WITA." },
-        { id:"C10", bab:"Bab 15 Sunrise/Sunset", q:"Kapal di Laut Banda/Ambon bujur 128° E (WIT, patokan 135° E). LMT Sunrise = 06:04. Jam berapa Sunrise dalam WIT?", o:["05:36 WIT","06:32 WIT","06:18 WIT","06:04 WIT"], k:17, h:"128° E ada 7° ke Barat dari 135° E → + 7 × 4 = +28 menit.", e:"Selisih 7° ke Barat = +28 menit. 06:04 + 28 menit = 06:32 WIT." },
-        { id:"C11", bab:"Bab 2 Kompas Error", q:"True Course (T) = 312°, Variasi = 2° W, Deviasi = 4° W. Berapakah Haluan Kompas (C)?", o:["306°","314°","318°","310°"], k:16, h:"Turun T → C: West ditambah (+).", e:"T→M: 312° + 2°(W) = 314°. M→C: 314° + 4°(W) = 318° (C). CE = 6° W." },
-        { id:"C12", bab:"Bab 3 Baringan", q:"Saat mengambil Fix Position dengan membaring 2–3 pulau di peta kertas, berapa sudut potong ideal antar garis baringan?", o:["5°–15° agar sejajar","170°–180°","30° ke bawah","60°–120° (paling ideal mendekati 90°)"], k:19, h:"Sudut potong tegak lurus (~90°) menghasilkan titik potong paling akurat!", e:"Sudut potong 60°–120° (mendekati 90°) meminimalkan kesalahan posisi pada peta." },
-        { id:"C13", bab:"Bab 4 P2TL", q:"Menurut hierarki tanggung jawab P2TL Aturan 18, di antara kapal berikut manakah yang paling WAJIB menghindar terhadap yang lain?", o:["Kapal tenaga (Power-Driven Vessel) wajib menghindar terhadap kapal layar, kapal ikan, RAM, dan NUC","Kapal NUC wajib menghindar terhadap kapal tenaga","Kapal layar wajib menghindar terhadap kapal tenaga","Kapal RAM wajib menghindar terhadap semua kapal"], k:22, h:"Kapal tenaga paling lincah, jadi paling bawah di hierarki hak jalan!", e:"Kapal tenaga (Power-Driven) wajib menghindari NUC, RAM, kapal penangkap ikan, dan kapal layar." },
-        { id:"C14", bab:"Bab 4 Lampu Kapal", q:"3 lampu MERAH keliling tersusun vertikal pada malam hari (ditambah lampu kapal tenaga) adalah tanda kapal apa?", o:["Kapal sedang kandas","Kapal Terkungkung oleh Saratnya (CBD / Constrained by Draught)","Kapal Pandu","Kapal layar"], k:17, h:"3 Merah vertikal = CBD (Constrained by Draught)!", e:"Kapal CBD yang sangat terbatas ruang geraknya karena sarat (draft) dalam menyalakan 3 lampu merah vertikal." },
-        { id:"C15", bab:"Bab 5 IALA-A", q:"Pelampung Cardinal Mark yang berkedip 6 kali + 1 panjang (jam 6) dan 9 kali (jam 9) masing-masing menunjukkan perairan aman di sebelah...", o:["Utara (N) dan Timur (E)","Timur (E) dan Selatan (S)","Selatan (S) dan Barat (W)","Barat (W) dan Utara (N)"], k:16, h:"Jam 6 = Selatan, Jam 9 = Barat!", e:"South Cardinal = 6 kedip + 1 panjang (aman di Selatan); West Cardinal = 9 kedip (aman di Barat)." },
-        { id:"C16", bab:"Bab 5 IALA-A", q:"Pelampung bergaris vertikal MERAH-PUTIH dengan 1 bola merah di puncaknya adalah tanda apa?", o:["Isolated Danger Mark","Special Mark","East Cardinal Mark","Safe Water Mark (perairan aman di sekeliling pelampung / tengah alur)"], k:19, h:"Garis vertikal merah-putih = perairan aman!", e:"Safe Water Mark menandakan perairan aman di segala arah sekitar pelampung, sering dipakai sebagai penanda tengah alur atau fairway." },
-        { id:"C17", bab:"Bab 6 Radar", q:"Apa keunggulan utama menggunakan tampilan Radar mode North-Up dibandingkan Head-Up?", o:["Orientasi layar sejajar dengan peta laut (Utara di atas) sehingga mudah membandingkan daratan & baringan sejati","Layar tidak pernah berkedip","Tidak perlu menyalakan gyro compass","Jarak jangkau radar jadi 10x lipat"], k:22, h:"Peta laut selalu berorientasi Utara (N) di atas!", e:"Mode North-Up menjaga arah Utara (000°) di atas layar sehingga identik dengan orientasi peta laut dan gema tidak berputar saat kapal oleng/belok." },
-        { id:"C18", bab:"Bab 9 Kemudi", q:"Apa arti perintah kemudi \"Meet Her\" dan \"Nothing to Starboard\" dari Nakhoda/Pandu?", o:["Meet Her = tambah belokan; Nothing to Starboard = belok kanan penuh","Meet Her = tahan/hentikan laju belokan kapal dengan balas kemudi secukupnya; Nothing to Starboard = haluan tidak boleh jatuh ke KANAN","Meet Her = matikan mesin; Nothing to Starboard = tidak ada kapal di kanan","Keduanya berarti luruskan kemudi ke 0°"], k:17, h:"Meet Her = rem ayunan haluan; Starboard = Kanan!", e:"\"Meet Her\" berarti balas kemudi untuk menghentikan putaran haluan, sedangkan \"Nothing to Starboard\" melarang haluan melenceng ke kanan." },
-        { id:"C19", bab:"Bab 10 Radio VHF", q:"Stasiun pantai memancarkan peringatan cuaca buruk/badai dan pelampung padam di VHF Ch 16. Panggilan apa yang digunakan?", o:["MAYDAY (3x)","PAN-PAN (3x)","SÉCURITÉ, SÉCURITÉ, SÉCURITÉ","OVER AND OUT"], k:16, h:"Info keselamatan navigasi & cuaca = Safety Call!", e:"SÉCURITÉ (3x) adalah panggilan keselamatan untuk menyiarkan peringatan navigasi atau meteorologi penting." },
-        { id:"C20", bab:"Bab 11 Suling", q:"Apa arti isyarat suling 2 tiup pendek (••) saat kapal saling melihat, dan 1 tiup panjang (▬) saat mendekati tikungan alur yang terhalang?", o:["2 pendek = belok kanan; 1 panjang = mesin mundur","2 pendek = berhenti; 1 panjang = selesai olah gerak","2 pendek = minta pandu; 1 panjang = kandas","2 pendek = saya belok ke KIRI; 1 panjang = peringatan di tikungan/pandangan terhalang"], k:19, h:"2 pendek = Kiri (Port); 1 panjang = tikungan buta!", e:"Sesuai P2TL Aturan 34: 2 tiup pendek berarti belok kiri, dan 1 tiup panjang dibunyikan saat mendekati tikungan alur yang terhalang." },
-        { id:"C21", bab:"Bab 11 Sosok Benda", q:"Pada siang hari, sosok benda SILINDER HITAM tunggal dan 2 BOLA HITAM vertikal masing-masing menandakan kapal...", o:["Silinder = CBD (Terkungkung Sarat); 2 Bola Hitam = NUC (Tidak Terkendali)","Silinder = Kandas; 2 Bola Hitam = Labuh jangkar","Silinder = Menunda; 2 Bola Hitam = Kapal ikan","Silinder = Pandu; 2 Bola Hitam = RAM"], k:22, h:"Silinder = CBD (pasangan 3 merah); 2 Bola = NUC (pasangan 2 merah)!", e:"Silinder hitam adalah tanda siang kapal CBD, sedangkan 2 bola hitam vertikal adalah tanda siang kapal NUC." },
-        { id:"C22", bab:"Bab 5 IALA-A", q:"Pelampung hitam dengan garis horizontal merah di tengah dan 2 BOLA HITAM di puncaknya adalah...", o:["Safe Water Mark","Isolated Danger Mark (bahaya terpencil tepat di bawah pelampung)","South Cardinal Mark","Lateral Port Mark"], k:17, h:"2 bola hitam di puncak pelampung = bahaya terpencil!", e:"Isolated Danger Mark berdiri tepat di atas bahaya kecil seperti karang/kerangka kapal yang dikelilingi air aman." },
-        { id:"C23", bab:"Bab 14 Jangkar", q:"Apa perbedaan istilah jangkar \"Up and Down\", \"Anchor Aweigh\", dan \"Brought Up\"?", o:["Ketiganya berarti jangkar putus","Up and Down = jangkar dilepas; Anchor Aweigh = jangkar nyangkut; Brought Up = jangkar larat","Up and Down = rantai tegak lurus ke bawah; Anchor Aweigh = jangkar baru lepas dari dasar laut; Brought Up = jangkar sudah mencengkeram kuat","Up and Down = kedalaman air; Anchor Aweigh = berat jangkar; Brought Up = rantai habis"], k:16, h:"Brought Up = nyangkut mantap; Up & Down = tegak lurus; Aweigh = lepas dasar!", e:"Saat labuh: Brought Up = jangkar sudah menahan mantap. Saat angkat: Up and Down = rantai tegak lurus, lalu Anchor Aweigh = jangkar terlepas dari dasar laut." },
-        { id:"C24", bab:"Bab 14 Pilot Ladder", q:"Saat cadet mengecek Pilot Ladder, setiap maksimal berapa anak tangga harus dipasang spreader (kayu panjang anti-putar)?", o:["Setiap 2 anak tangga","Setiap 20 anak tangga","Tidak perlu spreader","Maksimal setiap 9 anak tangga (spreader panjang minimal 1,8 m)"], k:19, h:"Aturan SOLAS: spreader dipasang paling jarang tiap 9 anak tangga!", e:"Sesuai SOLAS, spreader mencegah tangga berputar dan wajib dipasang dengan jarak maksimal 9 anak tangga." },
-        { id:"C25", bab:"Bab 13 Darurat", q:"Jika kamu menemukan api kebakaran awal di atas kapal, apa urutan langkah darurat pertama yang benar?", o:["Teriak \"KEBAKARAN!\", aktifkan Fire Alarm / lapor anjungan lokasi api, lalu padamkan bila aman dengan APAR yang sesuai","Lari ke kabin untuk tidur","Langsung buka semua pintu dan ventilasi","Tunggu 10 menit sampai api membesar"], k:22, h:"Jangan hadapi api sendirian tanpa membunyikan alarm / lapor anjungan!", e:"Selalu bunyikan alarm dan lapor anjungan (Perwira Jaga) terlebih dahulu agar tim pemadam kapal segera bergerak, baru padamkan api awal bila aman." },
-        { id:"C26", bab:"Bab 15 Sunrise/Sunset", q:"Bagaimana cara praktis memperkirakan waktu Subuh dan Imsak di laut menggunakan Nautical Almanac?", o:["Sama persis dengan jam Sunrise","Cek kolom Astronomical/Nautical Twilight (~1 jam 10–20 menit sebelum Sunrise) untuk Subuh, dan Imsak 10 menit sebelum Subuh","2 jam setelah Sunset","Mengikuti jam Jakarta tanpa koreksi bujur"], k:17, h:"Subuh terjadi saat fajar shadiq (sebelum Sunrise), Imsak 10 menit sebelumnya!", e:"Waktu Subuh mengacu pada fajar astronomis (~18° di bawah ufuk / Astronomical Twilight) yang dikoreksi bujur ke waktu kapal, lalu Imsak 10 menit sebelumnya." },
-        { id:"C27", bab:"Bab 8 Log Book", q:"Sebelum mengambil alih jaga dari Perwira Jaga sebelumnya, hal wajib apa saja yang harus diperiksa?", o:["Hanya memeriksa sisa kopi di anjungan","Cukup tanda tangan Log Book saja","Posisi kapal di peta/ECDIS, haluan & speed, lalu lintas radar/visual, Night Orders Nakhoda, cuaca, & status alat navigasi","Hanya mengecek jam dinding"], k:16, h:"Pastikan situasi navigasi & perintah Nakhoda sudah 100% dipahami sebelum ambil alih!", e:"Serah terima jaga wajib memverifikasi posisi, haluan/speed, target sekitar, Night Orders Nakhoda, cuaca/arus, dan fungsi seluruh alat navigasi." },
-        { id:"C28", bab:"Bab 6 Radar", q:"Selain CPA dan TCPA, apa arti singkatan BCR (Bow Crossing Range) pada Radar ARPA?", o:["Jarak kapal target saat memotong di depan haluan kapal kita","Kecepatan mundur kapal target","Kedalaman air di haluan","Panjang rantai jangkar"], k:19, h:"Bow = Haluan, Crossing = Memotong, Range = Jarak!", e:"BCR menunjukkan seberapa dekat kapal target akan melintas di depan haluan kita—sangat penting untuk memastikan kita tidak memotong haluan terlalu mepet." },
-        { id:"C29", bab:"Bab 12 Peta Laut", q:"Saat memplot posisi koordinat 05° 30' S, 112° 45' E di peta laut kertas, di bagian mana kamu membaca angka Lintang (S) dan Bujur (E)?", o:["Lintang di tepi kiri/kanan peta, Bujur di tepi atas/bawah peta","Lintang di atas/bawah, Bujur di kiri/kanan","Keduanya di tengah peta","Keduanya di tepi kiri saja"], k:22, h:"Latitude = Left/Right (kiri/kanan), Longitude = atas/bawah!", e:"Lintang (N/S) selalu dibaca pada skala pinggir kiri/kanan peta, sedangkan Bujur (E/W) dibaca pada skala atas/bawah peta." },
-        { id:"C30", bab:"Bab 8 Log Book", q:"Apa fungsi utama BNWAS (Bridge Navigational Watch Alarm System) di anjungan kapal?", o:["Mengukur kedalaman laut","Memastikan Perwira Jaga tetap sadar/aktif; jika tidak di-reset dalam interval tertentu akan membunyikan alarm bertahap hingga ke kabin Nakhoda","Mengatur suhu AC anjungan","Mencetak peta laut otomatis"], k:17, h:"BNWAS = sistem anti-ngantuk / anti-incapacitation di anjungan!", e:"BNWAS memantau keaktifan Perwira Jaga. Jika tidak di-reset tepat waktu, alarm berbunyi di anjungan lalu berlanjut ke kabin Nakhoda/Perwira cadangan." }
-      ]
-    };
-
-    // =========================================================================
-    // 3. STATE & GLOBAL SYNC ENGINE (DUAL-MODE: FIRESTORE / RTDB / LOCAL BC)
-    // =========================================================================
-    const DEFAULT_SETTINGS = { wa: "", durationMin: 45, qCount: 20, maxStrikes: 3, fbUrl: "" };
+    const DEFAULT_SETTINGS = { wa: "", durationMin: 45, qCount: 20, maxStrikes: 3, fbUrl: DEFAULT_RTDB_URL };
     const state = {
       settings: { ...DEFAULT_SETTINGS },
       records: [],
@@ -1156,7 +1060,9 @@
       warnTargetSid: null,
       confirmCb: null,
       // Sync Engine handles
-      syncMode: "LOCAL", // "FIRESTORE" | "RTDB" | "LOCAL"
+      syncMode: "RTDB", // "FIRESTORE" | "RTDB" | "LOCAL"
+      syncOnline: true,
+      lastSyncText: "",
       fsDb: null,
       fsUser: null,
       fsAppId: "default-app-id",
@@ -1239,9 +1145,58 @@
 
     function loadAllStorage() {
       try { state.settings = { ...DEFAULT_SETTINGS, ...(JSON.parse(localStorage.getItem(STORE_SETTINGS)) || {}) }; } catch (e) {}
+      const savedRtdb = (localStorage.getItem(STORE_RTDB_URL) || "").trim().replace(/\/+$/, "");
+      if (savedRtdb) state.settings.fbUrl = savedRtdb;
+      if (!state.settings.fbUrl) state.settings.fbUrl = DEFAULT_RTDB_URL;
       try { state.records = JSON.parse(localStorage.getItem(STORE_RECORDS)) || []; } catch (e) { state.records = []; }
       try { const cb = JSON.parse(localStorage.getItem(STORE_CUSTOM_Q)); if (cb && cb.ALPHA) state.customBank = cb; } catch (e) {}
       try { state.liveSessions = JSON.parse(localStorage.getItem(STORE_LIVE_LOCAL)) || {}; } catch (e) {}
+    }
+    function getRtdbUrl() {
+      return ((state.settings.fbUrl || "").trim() || DEFAULT_RTDB_URL).replace(/\/+$/, "");
+    }
+    function parseSyncParam(raw) {
+      if (!raw) return "";
+      const s = raw.trim();
+      if (/^https?:\/\//i.test(s)) return s.replace(/\/+$/, "");
+      try {
+        const d = decB64(s);
+        if (typeof d === "string" && /^https?:\/\//i.test(d)) return d.replace(/\/+$/, "");
+        if (d && (d.db || d.fb || d.url)) return String(d.db || d.fb || d.url).trim().replace(/\/+$/, "");
+      } catch (e) {
+        try {
+          let b = s.replace(/-/g, "+").replace(/_/g, "/");
+          while (b.length % 4) b += "=";
+          const txt = atob(b);
+          if (/^https?:\/\//i.test(txt)) return txt.trim().replace(/\/+$/, "");
+        } catch (err) {}
+      }
+      return "";
+    }
+    function markSyncStatus(ok) {
+      state.syncOnline = ok;
+      const dot = document.getElementById("topSyncDot");
+      const lbl = document.getElementById("topSyncLabel");
+      const tm = document.getElementById("topSyncTime");
+      const retry = document.getElementById("btnRetrySync");
+      const radTm = document.getElementById("radarLastSync");
+      if (ok) {
+        state.lastSyncText = nowHHMMSS();
+        if (dot) dot.className = "dot-live";
+        if (lbl) { lbl.textContent = "Live Cloud (Firebase RTDB)"; lbl.style.color = "var(--green)"; }
+        if (tm) tm.textContent = `• Sync OK ${state.lastSyncText}`;
+        if (retry) retry.classList.add("hidden");
+        if (radTm) radTm.textContent = `Sync OK ${state.lastSyncText}`;
+      } else {
+        if (dot) dot.className = "dot-live dot-red";
+        if (lbl) { lbl.textContent = "Koneksi Cloud Terputus"; lbl.style.color = "var(--red)"; }
+        if (retry) retry.classList.remove("hidden");
+      }
+    }
+    function retryCloudSync() {
+      if (state.active) broadcastTelemetry();
+      if (state.adminOpen) refreshAdmin(false);
+      else markSyncStatus(true);
     }
     function saveRecords() { try { localStorage.setItem(STORE_RECORDS, JSON.stringify(state.records)); } catch (e) {} }
     function saveActiveSession() {
@@ -1278,33 +1233,209 @@
     }
 
     // =========================================================================
-    // 5. DUAL-MODE REAL-TIME SYNC ENGINE (A: FIRESTORE, B: RTDB, D: LOCAL BC)
+    // 5. DUAL-MODE REAL-TIME SYNC ENGINE (AUTO-CLOUD RTDB + FAST POLLING + SSE)
     // =========================================================================
     function updateSyncStatusUI() {
       const lbl = document.getElementById("topSyncLabel");
       const badge = document.getElementById("syncModeBadge");
       const adm = document.getElementById("admSyncText");
-      let txt = "Local Real-Time (BroadcastChannel)";
+      let txt = "Live Cloud (Firebase RTDB)";
       if (state.syncMode === "FIRESTORE") txt = "Live Cloud (Firestore Auto)";
-      else if (state.syncMode === "RTDB") txt = "Live Cloud (Firebase RTDB)";
       lbl.textContent = txt;
       badge.textContent = txt;
       if (adm) adm.textContent = txt;
     }
 
     async function initSyncEngine() {
-      // Mode D: BroadcastChannel + storage listener (always active for instant same-device sync)
       try {
         state.bc = new BroadcastChannel("asike_v3_proctor");
         state.bc.onmessage = (ev) => handleLocalBroadcast(ev.data);
       } catch (e) {}
       window.addEventListener("storage", (e) => {
         if (e.key === STORE_LIVE_LOCAL && e.newValue) {
+          try { Object.values(JSON.parse(e.newValue)).forEach(s => mergeLiveSession(s)); } catch (err) {}
+        }
+        if (e.key === STORE_CMD_LOCAL && e.newValue && state.active) {
           try {
-            const incoming = JSON.parse(e.newValue);
-            Object.values(incoming).forEach(s => mergeLiveSession(s));
+            const cmds = JSON.parse(e.newValue);
+            if (cmds[state.sessionId]) handleIncomingCommand(cmds[state.sessionId]);
           } catch (err) {}
         }
+      });
+
+      // Selalu aktifkan Live Cloud (Firebase RTDB) dengan DEFAULT_RTDB_URL anti-gagal
+      state.syncMode = "RTDB";
+      updateSyncStatusUI();
+      startRtdbAdminListener();
+    }
+    // RTDB Listener via Dual-Engine: Fast Polling 2.5s (tulang punggung) + SSE
+    async function pollRtdbLiveOnce() {
+      const fb = getRtdbUrl();
+      try {
+        const r = await fetch(`${fb}/${RTDB_ROOT}/live_sessions.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!r.ok) { markSyncStatus(false); return; }
+        markSyncStatus(true);
+        const d = await r.json();
+        if (d && typeof d === "object") {
+          Object.values(d).forEach(s => mergeLiveSession(s));
+        }
+        if (state.adminOpen) renderRadarCards();
+      } catch (e) { markSyncStatus(false); }
+    }
+
+    function startRtdbAdminListener() {
+      stopRtdbAdminListener();
+      const fb = getRtdbUrl();
+
+      // Engine B: Firebase REST EventSource (SSE) jika didukung browser
+      if (typeof EventSource !== "undefined") {
+        try {
+          const es = new EventSource(`${fb}/${RTDB_ROOT}/live_sessions.json`);
+          es.addEventListener("put", (e) => {
+            try {
+              markSyncStatus(true);
+              const p = JSON.parse(e.data);
+              if (!p || !p.data) return;
+              if (p.path === "/") Object.values(p.data).forEach(s => mergeLiveSession(s));
+              else if (p.data.sessionId) mergeLiveSession(p.data);
+            } catch (err) {}
+          });
+          es.addEventListener("patch", (e) => {
+            try {
+              markSyncStatus(true);
+              const p = JSON.parse(e.data);
+              if (p && p.data && p.data.sessionId) mergeLiveSession(p.data);
+            } catch (err) {}
+          });
+          state.rtdbES = es;
+        } catch (e) {}
+      }
+
+      // Engine A: Fast HTTP fetch() polling setiap 2.5 detik (anti-putus Brave/Chrome/4G)
+      state.rtdbPollId = setInterval(() => {
+        if (state.adminOpen) pollRtdbLiveOnce();
+      }, 2500);
+    }
+    function stopRtdbAdminListener() {
+      if (state.rtdbES) { try { state.rtdbES.close(); } catch (e) {} state.rtdbES = null; }
+      clearInterval(state.rtdbPollId);
+    }
+
+    // Push Cadet Telemetry to Firebase RTDB (/kitab_sakti_ujian_v3/live_sessions/)
+    async function broadcastTelemetry(forceStatus) {
+      if (!state.sessionId) return;
+      const total = state.questions.length || 20;
+      const answeredCount = state.answers.filter(Boolean).length;
+      const curQ = state.questions[state.idx] || {};
+      const matrix = state.questions.map((q, i) => {
+        const a = state.answers[i];
+        return {
+          num: i + 1, id: q.id, bab: q.bab,
+          status: a ? (a.isCorrect ? "correct" : "wrong") : (i === state.idx && state.active ? "current" : "pending"),
+          chosen: a ? a.chosen : "", correct: a ? a.correct : "", hintUsed: a ? a.hintUsed : false, answeredAt: a ? a.answeredAt : ""
+        };
+      });
+      const st = forceStatus || (state.frozen ? "frozen" : (state.strikes > 0 ? "warning" : "active"));
+      const payload = {
+        sessionId: state.sessionId, cadetName: state.cadetName, pkg: state.pkg, status: st,
+        currentIdx: state.idx, currentBab: curQ.bab || "-", currentQuestionText: curQ.q || "-",
+        total, answered: answeredCount, correct: state.correct, wrong: state.wrong,
+        remaining: total - answeredCount, hints: state.hintsTotal,
+        score: Math.round((state.correct / total) * 100),
+        elapsedSec: Math.max(0, ((state.settings.durationMin || 45) * 60) - state.remainSec),
+        remainSec: state.remainSec, strikes: state.strikes, maxStrikes: state.settings.maxStrikes || 3,
+        logs: state.logs, questionMatrix: matrix, lastHeartbeat: Date.now()
+      };
+
+      try {
+        const all = JSON.parse(localStorage.getItem(STORE_LIVE_LOCAL)) || {};
+        all[payload.sessionId] = payload;
+        localStorage.setItem(STORE_LIVE_LOCAL, JSON.stringify(all));
+      } catch (e) {}
+      if (state.bc) { try { state.bc.postMessage({ type: "TELEMETRY", payload }); } catch (e) {} }
+
+      const fb = getRtdbUrl();
+      try {
+        const res = await fetch(`${fb}/${RTDB_ROOT}/live_sessions/${encodeURIComponent(payload.sessionId)}.json`, {
+          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+        });
+        markSyncStatus(res.ok);
+      } catch (e) { markSyncStatus(false); }
+    }
+
+    // Send Remote Command (Admin 2/O -> Cadet) via /kitab_sakti_ujian_v3/commands/
+    async function sendRemoteCommand(sessionId, action, message = "") {
+      const actUpper = String(action || "").toUpperCase();
+      const cmd = { action: actUpper, message, ts: Date.now() };
+      const target = state.liveSessions[sessionId];
+
+      if (target && target.isSim) {
+        if (actUpper === "WARN") pushTicker(`📢 2/O menegur ${target.cadetName}: "${message}"`, "cmd");
+        else if (actUpper === "FREEZE") { target.status = "frozen"; pushTicker(`❄️ 2/O membekukan layar ${target.cadetName}`, "cmd"); }
+        else if (actUpper === "UNFREEZE") { target.status = target.strikes > 0 ? "warning" : "active"; pushTicker(`▶️ 2/O melanjutkan ujian ${target.cadetName}`, "cmd"); }
+        else if (actUpper === "FORCE_SUBMIT") { target.status = "finished"; pushTicker(`⛔ 2/O memaksa submit ujian ${target.cadetName}`, "warn"); }
+        renderRadarCards();
+        showToast(`Perintah "${actUpper}" dikirim ke ${target.cadetName}!`);
+        return;
+      }
+
+      try {
+        const cmds = JSON.parse(localStorage.getItem(STORE_CMD_LOCAL)) || {};
+        cmds[sessionId] = cmd;
+        localStorage.setItem(STORE_CMD_LOCAL, JSON.stringify(cmds));
+      } catch (e) {}
+      if (state.bc) { try { state.bc.postMessage({ type: "CMD", sessionId, cmd }); } catch (e) {} }
+
+      const fb = getRtdbUrl();
+      try {
+        const res = await fetch(`${fb}/${RTDB_ROOT}/commands/${encodeURIComponent(sessionId)}.json`, {
+          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cmd)
+        });
+        markSyncStatus(res.ok);
+      } catch (e) { markSyncStatus(false); }
+      pushTicker(`📢 Perintah "${actUpper}" dikirim ke ${target ? target.cadetName : sessionId}`, "cmd");
+      showToast(`Perintah jarak jauh terkirim!`);
+    }
+
+    function handleIncomingCommand(cmd) {
+      if (!cmd || !cmd.ts || cmd.ts <= state.lastCmdTs) return;
+      state.lastCmdTs = cmd.ts;
+      const act = String(cmd.action || "").toUpperCase();
+      // Hapus command di cloud setelah dibaca agar tidak terpicu ulang
+      const fb = getRtdbUrl();
+      fetch(`${fb}/${RTDB_ROOT}/commands/${encodeURIComponent(state.sessionId)}.json`, { method: "DELETE" }).catch(() => {});
+
+      if (act === "WARN") {
+        playBeep(920, 320);
+        document.getElementById("proctorWarnText").textContent = cmd.message || "Fokus ces, perhatikan layar ujian lo!";
+        document.getElementById("proctorWarnModal").classList.remove("hidden");
+      } else if (act === "FREEZE") {
+        state.frozen = true;
+        document.getElementById("freezeOverlay").classList.remove("hidden");
+        broadcastTelemetry("frozen");
+      } else if (act === "UNFREEZE") {
+        state.frozen = false;
+        document.getElementById("freezeOverlay").classList.add("hidden");
+        broadcastTelemetry();
+      } else if (act === "FORCE_SUBMIT") {
+        state.frozen = false;
+        document.getElementById("freezeOverlay").classList.add("hidden");
+        finishQuiz("DIPAKSA SUBMIT 2/O");
+      }
+    }
+    function closeProctorWarn() { document.getElementById("proctorWarnModal").classList.add("hidden"); }
+
+    function startCadetCommandListener() {
+      clearInterval(state.cmdPollId);
+      const fb = getRtdbUrl();
+      state.cmdPollId = setInterval(async () => {
+        if (!state.active) return;
+        try {
+          const r = await fetch(`${fb}/${RTDB_ROOT}/commands/${encodeURIComponent(state.sessionId)}.json?t=${Date.now()}`, { cache: "no-store" });
+          if (r.ok) { const d = await r.json(); if (d) handleIncomingCommand(d); }
+        } catch (e) {}
+      }, 2500);
+    }
         if (e.key === STORE_CMD_LOCAL && e.newValue && state.active) {
           try {
             const cmds = JSON.parse(e.newValue);
@@ -1740,9 +1871,9 @@
         if (state.remainSec <= 0) finishQuiz("WAKTU HABIS");
       }, 1000);
 
-      // Heartbeat telemetry every 3 seconds
+      // Heartbeat telemetry every 4 seconds
       clearInterval(state.heartbeatId);
-      state.heartbeatId = setInterval(() => { if (state.active) broadcastTelemetry(); }, 3000);
+      state.heartbeatId = setInterval(() => { if (state.active) broadcastTelemetry(); }, 4000);
       startCadetCommandListener();
 
       showView("viewQuiz");
@@ -1888,15 +2019,15 @@
           synced = true;
         } catch (e) {}
       }
-      const fb = (state.settings.fbUrl || "").trim().replace(/\/+$/,"");
-      if (fb) {
-        try {
-          const r = await fetch(`${fb}/asike_v3/exam_results/${encodeURIComponent(rec.sessionId)}.json`, {
-            method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(rec)
-          });
-          if (r.ok) synced = true;
-        } catch (e) {}
-      }
+      // Push final result to Firebase RTDB (/kitab_sakti_ujian_v3/completed_reports/)
+      let synced = false;
+      const fb = getRtdbUrl();
+      try {
+        const r = await fetch(`${fb}/${RTDB_ROOT}/completed_reports/${encodeURIComponent(rec.sessionId)}.json`, {
+          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(rec)
+        });
+        if (r.ok) { synced = true; markSyncStatus(true); }
+      } catch (e) { markSyncStatus(false); }
       renderResultView(rec, synced);
     }
 
@@ -2012,31 +2143,63 @@
     }
 
     async function refreshAdmin(silent) {
-      // Pull RTDB exam_results & live_sessions if configured
-      const fb = (state.settings.fbUrl || "").trim().replace(/\/+$/,"");
-      if (fb) {
-        try {
-          const [rLive, rRes] = await Promise.all([
-            fetch(`${fb}/asike_v3/live_sessions.json`),
-            fetch(`${fb}/asike_v3/exam_results.json`)
-          ]);
-          if (rLive.ok) { const d = await rLive.json(); if (d && typeof d === "object") Object.values(d).forEach(s => { if (s && s.sessionId) state.liveSessions[s.sessionId] = s; }); }
-          if (rRes.ok) {
-            const d = await rRes.json();
-            if (d && typeof d === "object") {
-              const map = new Map(state.records.map(x => [x.sessionId, x]));
-              Object.values(d).forEach(x => { if (x && x.sessionId) map.set(x.sessionId, x); });
-              state.records = Array.from(map.values()).sort((a,b) => (b.updatedAt||0)-(a.updatedAt||0));
-              saveRecords();
-            }
+      const fb = getRtdbUrl();
+      try {
+        const [rLive, rRes] = await Promise.all([
+          fetch(`${fb}/${RTDB_ROOT}/live_sessions.json?t=${Date.now()}`, { cache: "no-store" }),
+          fetch(`${fb}/${RTDB_ROOT}/completed_reports.json?t=${Date.now()}`, { cache: "no-store" })
+        ]);
+        if (rLive.ok) {
+          markSyncStatus(true);
+          const d = await rLive.json();
+          if (d && typeof d === "object") Object.values(d).forEach(s => { if (s && s.sessionId) state.liveSessions[s.sessionId] = s; });
+        }
+        if (rRes.ok) {
+          const d = await rRes.json();
+          if (d && typeof d === "object") {
+            const map = new Map(state.records.map(x => [x.sessionId, x]));
+            Object.values(d).forEach(x => { if (x && x.sessionId) map.set(x.sessionId, x); });
+            state.records = Array.from(map.values()).sort((a,b) => (b.updatedAt||0)-(a.updatedAt||0));
+            saveRecords();
           }
-        } catch (e) {}
-      }
+        }
+      } catch (e) { markSyncStatus(false); }
       renderRadarCards();
       renderAdmTable();
       renderAdmBabStats();
       updateSyncStatusUI();
-      if (!silent) showToast("Radar & Rekap diperbarui!");
+      if (!silent) showToast("Radar & Rekap Cloud diperbarui!");
+    }
+
+    function askDeleteSession(sid) {
+      const s = state.liveSessions[sid]; if (!s) return;
+      openConfirmModal("Hapus Sesi Live?", `Hapus kartu live ${s.cadetName} (${s.pkg}) dari Radar & Cloud?`, async () => {
+        delete state.liveSessions[sid];
+        try { localStorage.setItem(STORE_LIVE_LOCAL, JSON.stringify(state.liveSessions)); } catch (e) {}
+        if (!s.isSim) {
+          const fb = getRtdbUrl();
+          fetch(`${fb}/${RTDB_ROOT}/live_sessions/${encodeURIComponent(sid)}.json`, { method: "DELETE" }).catch(() => {});
+        }
+        renderRadarCards();
+        showToast("Sesi dihapus dari Radar.");
+      });
+    }
+
+    function askClearOldSessions() {
+      openConfirmModal("Bersihkan Sesi Lama/Tes?", "Hapus semua sesi simulasi, sesi selesai, dan sesi offline (>20 detik) dari Radar & Cloud?", async () => {
+        const now = Date.now();
+        const fb = getRtdbUrl();
+        for (const [sid, s] of Object.entries(state.liveSessions)) {
+          const isOld = s.isSim || s.status === "finished" || s.status === "cheated" || (now - (s.lastHeartbeat || 0)) > 20000;
+          if (isOld) {
+            delete state.liveSessions[sid];
+            if (!s.isSim) fetch(`${fb}/${RTDB_ROOT}/live_sessions/${encodeURIComponent(sid)}.json`, { method: "DELETE" }).catch(() => {});
+          }
+        }
+        try { localStorage.setItem(STORE_LIVE_LOCAL, JSON.stringify(state.liveSessions)); } catch (e) {}
+        renderRadarCards();
+        showToast("Sesi lama & tes dibersihkan!");
+      });
     }
 
     // Render Live Radar Cards (Tab 1)
@@ -2044,25 +2207,25 @@
       const grid = document.getElementById("radarCardsGrid");
       const list = Object.values(state.liveSessions).sort((a,b) => (b.lastHeartbeat||0) - (a.lastHeartbeat||0));
       const now = Date.now();
-      const online = list.filter(s => s.status !== "finished" && s.status !== "cheated" && (now - (s.lastHeartbeat||0)) <= 12000).length;
+      const online = list.filter(s => s.status !== "finished" && s.status !== "cheated" && (now - (s.lastHeartbeat||0)) <= 20000).length;
       document.getElementById("radarOnlineCount").textContent = `${online} Cadet Online Sekarang`;
 
       if (!list.length) {
         grid.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;padding:30px;color:var(--muted);">
           <div style="font-size:32px;margin-bottom:8px;">📡</div>
           <strong style="color:#fff;display:block;margin-bottom:4px;">Belum Ada Cadet Terdeteksi di Radar</strong>
-          <p style="font-size:12.5px;">Bagikan link dari Tab 3 ke cadet, atau klik tombol <strong>"⚡ Simulasi 3 Cadet Live"</strong> di atas untuk langsung melihat monitoring real-time!</p>
+          <p style="font-size:12.5px;">Bagikan link pendek dari Tab 3 ke cadet, atau klik tombol <strong>"⚡ Simulasi 3 Cadet Live"</strong> di atas untuk langsung melihat monitoring real-time!</p>
         </div>`;
         return;
       }
 
       grid.innerHTML = list.map(s => {
-        const isOffline = s.status !== "finished" && s.status !== "cheated" && (now - (s.lastHeartbeat||0)) > 12000;
-        let stBadge = `<span class="badge b-green"><span class="dot-live"></span> MENGERJAKAN</span>`;
-        if (isOffline) stBadge = `<span class="badge b-slate">OFFLINE (&gt;12d)</span>`;
+        const isOffline = s.status !== "finished" && s.status !== "cheated" && (now - (s.lastHeartbeat||0)) > 20000;
+        let stBadge = `<span class="badge b-green"><span class="dot-live"></span> ONLINE</span>`;
+        if (isOffline) stBadge = `<span class="badge b-slate">OFFLINE (&gt;20 dtk)</span>`;
         else if (s.status === "warning") stBadge = `<span class="badge b-gold"><span class="dot-live dot-warn"></span> WARNING</span>`;
-        else if (s.status === "cheated") stBadge = `<span class="badge b-red"><span class="dot-live dot-red"></span> CURANG / TERKUNCI</span>`;
-        else if (s.status === "frozen") stBadge = `<span class="badge b-cyan"><span class="dot-live dot-cyan"></span> DIBEKUKAN</span>`;
+        else if (s.status === "cheated") stBadge = `<span class="badge b-red"><span class="dot-live dot-red"></span> CURANG</span>`;
+        else if (s.status === "frozen") stBadge = `<span class="badge b-cyan"><span class="dot-live dot-cyan"></span> TERBEKU</span>`;
         else if (s.status === "finished") stBadge = `<span class="badge b-blue">SELESAI</span>`;
 
         const pct = Math.round(((s.answered || 0) / (s.total || 20)) * 100);
@@ -2081,6 +2244,7 @@
 
           <div style="font-size:11.5px;color:#cbd5e1;">
             Sedang di <strong style="color:var(--cyan);">Soal #${(s.currentIdx||0)+1}/${s.total||20}</strong> (${esc(s.currentBab||"-")})
+            <div style="font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(s.currentQuestionText||"")}</div>
           </div>
           <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
 
@@ -2094,9 +2258,10 @@
           <div class="grid-2" style="gap:6px;padding-top:6px;border-top:1px solid var(--border);">
             <button type="button" class="btn btn-sm btn-cyan" onclick="openLiveInspector('${esc(s.sessionId)}')">👁️ Intip Live</button>
             <button type="button" class="btn btn-sm btn-gold" ${isDone?'disabled':''} onclick="openSendWarnModal('${esc(s.sessionId)}')">📢 Tegur Live</button>
-            <button type="button" class="btn btn-sm btn-ghost" ${isDone?'disabled':''} onclick="sendRemoteCommand('${esc(s.sessionId)}','${isFrozen?'unfreeze':'freeze'}')">${isFrozen?'▶️ Lanjut':'❄️ Bekukan'}</button>
+            <button type="button" class="btn btn-sm btn-ghost" ${isDone?'disabled':''} onclick="sendRemoteCommand('${esc(s.sessionId)}','${isFrozen?'UNFREEZE':'FREEZE'}')">${isFrozen?'🔓 Buka':'❄️ Bekukan'}</button>
             <button type="button" class="btn btn-sm btn-red" ${isDone?'disabled':''} onclick="askForceSubmit('${esc(s.sessionId)}')">⛔ Paksa Submit</button>
           </div>
+          <button type="button" class="btn btn-sm btn-ghost btn-block" style="color:#f87171;font-size:11px;min-height:28px;" onclick="askDeleteSession('${esc(s.sessionId)}')">🗑️ Hapus Sesi</button>
         </div>`;
       }).join("");
     }
@@ -2314,38 +2479,38 @@
         state.records = state.records.filter(x => x.sessionId !== sid);
         saveRecords(); renderAdmTable(); renderAdmBabStats(); showToast("Data dihapus.");
       });
-    }
-    function renderAdmBabStats() {
-      const stats = {};
-      state.records.forEach(r => (r.answers||[]).forEach(a => {
-        if (!stats[a.bab]) stats[a.bab] = { w: 0, t: 0 };
-        stats[a.bab].t += 1; if (!a.isCorrect) stats[a.bab].w += 1;
-      }));
-      const arr = Object.entries(stats).map(([bab, s]) => ({ bab, w: s.w, t: s.t, pct: Math.round((s.w/s.t)*100) })).sort((a,b) => b.w - a.w);
-      document.getElementById("admBabStats").innerHTML = arr.length ? arr.map(e => `
-        <div class="bar-row"><div style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(e.bab)}</div><div class="bar-track"><div class="bar-fill" style="width:${e.pct}%;background:linear-gradient(90deg,var(--gold),var(--red));"></div></div><div style="text-align:right;font-weight:800;color:${e.w>0?'#f87171':'#34d399'};">${e.w}/${e.t} salah</div></div>`).join("") : `<p style="font-size:12px;color:var(--muted);">Belum ada data jawaban untuk dianalisis.</p>`;
-    }
-
-    // Tab 3: Firebase Setup & Auto-Inject Cadet Links
+    // Tab 3: Firebase Setup & Short Clean Cadet Links
     async function saveAndTestFirebase() {
-      const fb = document.getElementById("cfgFb").value.trim().replace(/\/+$/,"");
+      const fb = (document.getElementById("cfgFb").value.trim() || DEFAULT_RTDB_URL).replace(/\/+$/,"");
       state.settings.fbUrl = fb;
-      try { localStorage.setItem(STORE_SETTINGS, JSON.stringify(state.settings)); } catch (e) {}
-      renderCadetLinks();
-      if (!fb) { state.syncMode = "LOCAL"; updateSyncStatusUI(); showToast("URL Firebase dikosongkan (Mode Lokal)."); return; }
+      document.getElementById("cfgFb").value = fb;
       try {
-        const res = await fetch(`${fb}/asike_v3/ping.json`, { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ ts: Date.now() }) });
-        if (res.ok) {
-          state.syncMode = "RTDB"; updateSyncStatusUI(); startRtdbAdminListener();
+        localStorage.setItem(STORE_RTDB_URL, fb);
+        localStorage.setItem(STORE_SETTINGS, JSON.stringify(state.settings));
+      } catch (e) {}
+      renderCadetLinks();
+      const t0 = performance.now();
+      try {
+        const putRes = await fetch(`${fb}/${RTDB_ROOT}/ping.json`, {
+          method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ ts: Date.now(), ok: true })
+        });
+        const getRes = await fetch(`${fb}/${RTDB_ROOT}/ping.json?t=${Date.now()}`, { cache: "no-store" });
+        const ms = Math.round(performance.now() - t0);
+        if (putRes.ok && getRes.ok) {
+          state.syncMode = "RTDB"; markSyncStatus(true); updateSyncStatusUI(); startRtdbAdminListener();
           await refreshAdmin(true);
-          showToast("✅ Koneksi Firebase RTDB BERHASIL! Live Radar aktif.");
-        } else showToast(`Gagal terhubung (HTTP ${res.status}). Pastikan Rules Firebase Test Mode.`);
-      } catch (e) { showToast("Gagal terhubung ke URL Firebase."); }
+          showToast(`✅ Koneksi Firebase RTDB OK (${ms} ms)! Live Radar aktif.`);
+        } else {
+          markSyncStatus(false);
+          showToast(`Gagal terhubung (HTTP ${putRes.status}). Pastikan Rules Firebase publik.`);
+        }
+      } catch (e) { markSyncStatus(false); showToast("Gagal terhubung ke URL Firebase."); }
     }
 
     function renderCadetLinks() {
+      const fb = getRtdbUrl();
       const extra = [];
-      if (state.settings.fbUrl) extra.push(`sync=${encodeURIComponent(encB64({ fb: state.settings.fbUrl }))}`);
+      if (fb !== DEFAULT_RTDB_URL) extra.push(`sync=${encodeURIComponent(encB64({ db: fb }))}`);
       if (state.settings.wa) extra.push(`wa=${encodeURIComponent(state.settings.wa)}`);
       const suffix = extra.length ? `&${extra.join("&")}` : "";
       const pkgs = [
@@ -2362,7 +2527,7 @@
           </div>
           <div class="flex-row">
             <button type="button" class="btn btn-sm btn-ghost" onclick="copyText('${esc(u)}','Link ${x.p} disalin!')">Salin Link</button>
-            <button type="button" class="btn btn-sm btn-green" onclick="window.open('https://wa.me/?text='+encodeURIComponent('Halo ces, ini link Ujian Navigasi V3.0 MV. Asike Global khusus lo (Paket ${x.p}):\\n${u}'),'_blank')">Kirim WA</button>
+            <button type="button" class="btn btn-sm btn-green" onclick="window.open('https://wa.me/?text='+encodeURIComponent('Halo ces, ini link Ujian Navigasi V3.1 MV. Asike Global khusus lo (Paket ${x.p}):\\n${u}'),'_blank')">Kirim WA</button>
           </div>
         </div>`;
       }).join("");
@@ -2513,16 +2678,18 @@
       loadSettingsToUI();
 
       const params = new URLSearchParams(window.location.search);
-      // Mode C: Auto-Inject Firebase Sync URL dari Link Cadet (?sync=BASE64)
+      // Prioritas RTDB: (1) ?sync= -> (2) localStorage asike_rtdb_url -> (3) DEFAULT_RTDB_URL
       if (params.get("sync")) {
-        try {
-          const decoded = decB64(params.get("sync"));
-          if (decoded && decoded.fb) {
-            state.settings.fbUrl = decoded.fb.replace(/\/+$/,"");
+        const parsed = parseSyncParam(params.get("sync"));
+        if (parsed) {
+          state.settings.fbUrl = parsed;
+          try {
+            localStorage.setItem(STORE_RTDB_URL, parsed);
             localStorage.setItem(STORE_SETTINGS, JSON.stringify(state.settings));
-          }
-        } catch (e) {}
+          } catch (e) {}
+        }
       }
+      if (!state.settings.fbUrl) state.settings.fbUrl = DEFAULT_RTDB_URL;
       if (params.get("wa")) {
         state.settings.wa = params.get("wa").replace(/[^0-9]/g,"");
         localStorage.setItem(STORE_SETTINGS, JSON.stringify(state.settings));

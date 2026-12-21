@@ -974,13 +974,31 @@ table.el-tbl tr:nth-child(even) td { background: rgba(255,255,255,.025); }
   -webkit-text-fill-color: transparent;
   animation: devRgbFlow 2.6s linear infinite, devBlinkFlash 1.4s ease-in-out infinite;
 }
+.brand-title .dev-rgb-stage {
+  display: inline-flex;
+  align-items: center;
+  min-width: 26ch;
+  text-align: left;
+  white-space: pre;
+}
+.brand-title .dev-rgb-text {
+  white-space: pre;
+}
 .brand-title .dev-rgb-cursor {
   display: inline-block;
-  width: 6px; height: 11px;
+  width: 6.5px; height: 12px;
+  margin-left: 2px;
+  flex-shrink: 0;
   background: #00e5ff;
   border-radius: 1px;
-  box-shadow: 0 0 8px #00e5ff;
-  animation: devCursorBlink 0.75s steps(2, start) infinite;
+  box-shadow: 0 0 8px #00e5ff, 0 0 14px rgba(0,255,136,.55);
+  animation: devCursorBlink 0.72s steps(2, start) infinite;
+}
+.brand-title .dev-rgb-cursor.is-typing {
+  animation: none;
+  opacity: 1;
+  background: #00ff88;
+  box-shadow: 0 0 10px #00ff88, 0 0 16px rgba(0,229,255,.7);
 }
 @keyframes devRgbFlow {
   0% { background-position: 0% 50%; }
@@ -1505,7 +1523,7 @@ body.has-bottom-dock {
         <img id="siteBrandLogo" alt="Logo PT. Mandiri Sejahtera Abadi Line">
       </div>
       <div style="min-width:0;">
-        <div class="brand-title">KITAB SAKTI <span>ANJUNGAN</span> <button type="button" class="dev-rgb-pill" onclick="openDevSocialModal()" title="Sentuh untuk lihat Social Media Developer"><span class="dev-rgb-prompt">&gt;_</span><span class="dev-rgb-text">developer : ESRON STEPANUS</span><span class="dev-rgb-cursor" aria-hidden="true"></span></button></div>
+        <div class="brand-title">KITAB SAKTI <span>ANJUNGAN</span> <button type="button" class="dev-rgb-pill" onclick="openDevSocialModal()" title="Sentuh untuk lihat Social Media Developer"><span class="dev-rgb-prompt">&gt;_</span><span class="dev-rgb-stage"><span id="devRgbTyped" class="dev-rgb-text">Developer: ESRON STEPANUS</span><span id="devRgbCursor" class="dev-rgb-cursor" aria-hidden="true"></span></span></button></div>
         <div class="brand-sub">MV. ASIKE GLOBAL &bull; PT. Mandiri Sejahtera Abadi Line</div>
       </div>
     </div>
@@ -2924,7 +2942,7 @@ body.has-bottom-dock {
         <div><span style="color:#00ff88;">root@asike-os</span>:<span style="color:#38bdf8;">~</span>$ whoami</div>
         <div class="dev-term-name">ESRON STEPANUS</div>
         <div style="font-size:11.5px;color:#94a3b8;">Second Officer (2/O) &bull; MV. Asike Global<br>Creator of Kitab Sakti Anjungan &amp; Maritime Portal</div>
-        <div style="margin-top:6px;"><span style="color:#00ff88;">root@asike-os</span>:<span style="color:#38bdf8;">~</span>$ ./open_socials.sh <span style="color:#fde047;">--connect</span></div>
+        <div style="margin-top:6px;"><span style="color:#00ff88;">root@asike-os</span>:<span style="color:#38bdf8;">~</span>$ <span id="devTermTypedCmd" style="color:#fde047;">./open_socials.sh --connect</span><span class="dev-rgb-cursor" style="display:inline-block;width:6px;height:11px;margin-left:3px;vertical-align:middle;background:#00ff88;animation:devCursorBlink 0.72s steps(2, start) infinite;" aria-hidden="true"></span></div>
       </div>
 
       <div class="dev-social-list">
@@ -3725,6 +3743,7 @@ async function initApp() {
   document.getElementById("lblDeviceId").textContent = APP.deviceId;
   formatWibUtc();
   setInterval(formatWibUtc, 1000);
+  startDevScriptTypewriter();
 
   if (typeof BroadcastChannel !== "undefined") {
     APP.bc = new BroadcastChannel("asike_global_v4_proctor");
@@ -9128,12 +9147,78 @@ function openKitabPdfTab() {
 }
 
 
+let DEV_TYPER_TIMER = null;
+let DEV_MODAL_TYPER_TIMER = null;
+
+function startDevScriptTypewriter() {
+  const txtEl = document.getElementById("devRgbTyped");
+  const curEl = document.getElementById("devRgbCursor");
+  if (!txtEl) return;
+  if (DEV_TYPER_TIMER) clearTimeout(DEV_TYPER_TIMER);
+
+  const target = "Developer: ESRON STEPANUS";
+  let idx = 0;
+  let deleting = false;
+  txtEl.textContent = "";
+
+  function tick() {
+    if (document.hidden) {
+      DEV_TYPER_TIMER = setTimeout(tick, 600);
+      return;
+    }
+    if (!deleting) {
+      idx++;
+      txtEl.textContent = target.slice(0, idx);
+      if (curEl) curEl.classList.add("is-typing");
+      if (idx >= target.length) {
+        if (curEl) curEl.classList.remove("is-typing");
+        deleting = true;
+        DEV_TYPER_TIMER = setTimeout(tick, 3600);
+      } else {
+        const ch = target.charAt(idx - 1);
+        const delay = ch === ":" ? 210 : (ch === " " ? 130 : (55 + Math.floor(Math.random() * 55)));
+        DEV_TYPER_TIMER = setTimeout(tick, delay);
+      }
+    } else {
+      idx--;
+      txtEl.textContent = target.slice(0, idx);
+      if (curEl) curEl.classList.add("is-typing");
+      if (idx <= 0) {
+        if (curEl) curEl.classList.remove("is-typing");
+        deleting = false;
+        DEV_TYPER_TIMER = setTimeout(tick, 480);
+      } else {
+        DEV_TYPER_TIMER = setTimeout(tick, 30);
+      }
+    }
+  }
+  DEV_TYPER_TIMER = setTimeout(tick, 300);
+}
+
+function runDevModalScriptType() {
+  const el = document.getElementById("devTermTypedCmd");
+  if (!el) return;
+  if (DEV_MODAL_TYPER_TIMER) clearTimeout(DEV_MODAL_TYPER_TIMER);
+  const cmd = "./open_socials.sh --developer=ESRON_STEPANUS";
+  let i = 0;
+  el.textContent = "";
+  function step() {
+    i++;
+    el.textContent = cmd.slice(0, i);
+    if (i < cmd.length) {
+      DEV_MODAL_TYPER_TIMER = setTimeout(step, 26 + Math.floor(Math.random() * 24));
+    }
+  }
+  DEV_MODAL_TYPER_TIMER = setTimeout(step, 120);
+}
+
 function openDevSocialModal() {
   if (APP.exam && APP.exam.status === "ACTIVE") {
     showToast("Profil Developer dikunci selama Ujian Resmi berlangsung!");
     return;
   }
   openModal("modalDevSocial");
+  runDevModalScriptType();
 }
 
 
